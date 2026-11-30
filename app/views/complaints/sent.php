@@ -77,6 +77,11 @@
                                         <a href="<?php echo URLROOT; ?>/complaints/show/<?php echo $complaint->id; ?>" class="btn btn-sm btn-light text-primary rounded-pill px-3 shadow-sm" title="View Details">
                                             <i class="fas fa-eye me-1"></i> View
                                         </a>
+                                        <?php if (strpos(strtolower($complaint->status), 'department') !== false || $complaint->status == 'Sent to Department'): ?>
+                                        <button type="button" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm ms-1" title="Add Reply Manually" onclick="openManualReplyModal(<?php echo $complaint->id; ?>, '<?php echo htmlspecialchars($complaint->complaint_no, ENT_QUOTES); ?>')">
+                                            <i class="fas fa-reply me-1"></i> Add Reply
+                                        </button>
+                                        <?php endif; ?>
                                         <?php 
                                             $deptNames = [];
                                             if (isset($complaint->dispatched_departments) && !empty($complaint->dispatched_departments)) {
@@ -122,6 +127,17 @@
 </div>
 
 <script>
+function openManualReplyModal(complaintId, complaintNo) {
+    document.getElementById('manualReplyModalComplaintNo').textContent = complaintNo;
+    const form = document.getElementById('manualReplyForm');
+    form.action = '<?php echo URLROOT; ?>/complaints/addManualReply/' + complaintId;
+    document.getElementById('manualReplyText').value = '';
+    const fileInput = document.getElementById('manualReplyAttachment');
+    if (fileInput) fileInput.value = '';
+    const modal = new bootstrap.Modal(document.getElementById('manualReplyModal'));
+    modal.show();
+}
+
 function showDeptsModal(departments, complaintNo) {
     document.getElementById('deptsComplaintNo').textContent = complaintNo;
     const list = document.getElementById('deptsList');
@@ -161,6 +177,52 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 });
     </main>
+</div>
+
+<!-- Add Manual Reply Modal -->
+<div class="modal fade" id="manualReplyModal" tabindex="-1" aria-labelledby="manualReplyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header text-white px-4 py-3" style="background: linear-gradient(135deg, #059669, #10b981);">
+                <h5 class="modal-title fw-bold d-flex align-items-center gap-2 mb-0" id="manualReplyModalLabel">
+                    <i class="fas fa-reply"></i>
+                    <span>Add Reply Manually — <span id="manualReplyModalComplaintNo" class="text-warning"></span></span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="manualReplyForm" method="POST" action="" enctype="multipart/form-data">
+                <div class="modal-body p-4">
+                    <div class="alert alert-success bg-opacity-10 border border-success border-opacity-25 rounded-3 mb-3 d-flex align-items-center gap-2">
+                        <i class="fas fa-info-circle text-success fs-5"></i>
+                        <span class="small text-success">
+                            Enter the department's reply below. Submitting this form will record the reply and update the complaint status to <strong>Reply Received</strong>.
+                        </span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="manualReplyText" class="form-label fw-bold text-secondary small text-uppercase mb-1">
+                            Reply Message / Remarks <span class="text-danger">*</span>
+                        </label>
+                        <textarea class="form-control rounded-3 border" id="manualReplyText" name="reply_text" rows="5" placeholder="Enter department response, decision or summary..." required style="resize:vertical;"></textarea>
+                    </div>
+
+                    <div class="p-3 rounded-3 border" style="background: #f8fafc;">
+                        <label for="manualReplyAttachment" class="form-label fw-bold small text-success mb-1 d-flex align-items-center">
+                            <i class="fas fa-paperclip me-2"></i> Attach Reply Document / File (Optional)
+                        </label>
+                        <input type="file" class="form-control form-control-sm border" id="manualReplyAttachment" name="attachment" style="background:#fff;">
+                        <div class="form-text small text-muted mt-1">Upload a scanned letter, report, or image file.</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 px-4 pb-4 pt-0">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success text-white rounded-pill px-4 fw-semibold shadow-sm">
+                        <i class="fas fa-check-circle me-1"></i> Submit Reply
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 <?php require APPROOT . '/views/layout/footer.php'; ?>

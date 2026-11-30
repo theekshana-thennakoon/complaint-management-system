@@ -1,4 +1,4 @@
-<?php require APPROOT . '/views/layout/header.php'; ?>
+﻿<?php require APPROOT . '/views/layout/header.php'; ?>
 
 <div class="container-fluid mt-4 px-4">
     <div class="row">
@@ -70,7 +70,7 @@
                                     <i class="fas fa-envelope-open-text fa-lg"></i>
                                 </div>
                                 <div>
-                                    <div style="font-size:2rem;font-weight:800;line-height:1;"><?php echo $data['stats']['total']; ?></div>
+                                    <div style="font-size:2rem;font-weight:800;line-height:1;color:#fff;"><?php echo $data['stats']['total']; ?></div>
                                     <div class="small fw-semibold text-uppercase" style="letter-spacing:.5px;opacity:.9;">Total Received</div>
                                 </div>
                             </div>
@@ -85,7 +85,7 @@
                                     <i class="fas fa-calendar-check fa-lg"></i>
                                 </div>
                                 <div>
-                                    <div style="font-size:2rem;font-weight:800;line-height:1;"><?php echo $data['stats']['this_month']; ?></div>
+                                    <div style="font-size:2rem;font-weight:800;line-height:1;color:#fff;"><?php echo $data['stats']['this_month']; ?></div>
                                     <div class="small fw-semibold text-uppercase" style="letter-spacing:.5px;opacity:.9;">This Month</div>
                                 </div>
                             </div>
@@ -100,7 +100,7 @@
                                     <i class="fas fa-hourglass-half fa-lg"></i>
                                 </div>
                                 <div>
-                                    <div style="font-size:2rem;font-weight:800;line-height:1;"><?php echo $data['stats']['pending_reply']; ?></div>
+                                    <div style="font-size:2rem;font-weight:800;line-height:1;color:#fff;"><?php echo $data['stats']['pending_reply']; ?></div>
                                     <div class="small fw-semibold text-uppercase" style="letter-spacing:.5px;opacity:.9;">Pending Reply</div>
                                 </div>
                             </div>
@@ -115,7 +115,7 @@
                                     <i class="fas fa-reply-all fa-lg"></i>
                                 </div>
                                 <div>
-                                    <div style="font-size:2rem;font-weight:800;line-height:1;"><?php echo $data['stats']['replied']; ?></div>
+                                    <div style="font-size:2rem;font-weight:800;line-height:1;color:#fff;"><?php echo $data['stats']['replied']; ?></div>
                                     <div class="small fw-semibold text-uppercase" style="letter-spacing:.5px;opacity:.9;">Replied (<?php echo $data['stats']['reply_rate']; ?>%)</div>
                                 </div>
                             </div>

@@ -1,4 +1,4 @@
-<?php require APPROOT . '/views/layout/header.php'; ?>
+﻿<?php require APPROOT . '/views/layout/header.php'; ?>
 
 <div class="container-fluid mt-4 px-4">
     <div class="row">
@@ -69,7 +69,7 @@
                             <div class="d-flex align-items-center gap-3">
                                 <div style="width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-inbox fa-lg"></i></div>
                                 <div>
-                                    <div style="font-size:2rem;font-weight:800;line-height:1;"><?php echo $data['stats']['pending']; ?></div>
+                                    <div style="font-size:2rem;font-weight:800;line-height:1;color:#fff;"><?php echo $data['stats']['pending']; ?></div>
                                     <div class="small fw-semibold text-uppercase" style="letter-spacing:.5px;opacity:.85;">Pending</div>
                                 </div>
                             </div>
@@ -82,7 +82,7 @@
                             <div class="d-flex align-items-center gap-3">
                                 <div style="width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-check-double fa-lg"></i></div>
                                 <div>
-                                    <div style="font-size:2rem;font-weight:800;line-height:1;"><?php echo $data['stats']['approved']; ?></div>
+                                    <div style="font-size:2rem;font-weight:800;line-height:1;color:#fff;"><?php echo $data['stats']['approved']; ?></div>
                                     <div class="small fw-semibold text-uppercase" style="letter-spacing:.5px;opacity:.85;">GS Approved</div>
                                 </div>
                             </div>
@@ -95,7 +95,7 @@
                             <div class="d-flex align-items-center gap-3">
                                 <div style="width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-times-circle fa-lg"></i></div>
                                 <div>
-                                    <div style="font-size:2rem;font-weight:800;line-height:1;"><?php echo $data['stats']['rejected']; ?></div>
+                                    <div style="font-size:2rem;font-weight:800;line-height:1;color:#fff;"><?php echo $data['stats']['rejected']; ?></div>
                                     <div class="small fw-semibold text-uppercase" style="letter-spacing:.5px;opacity:.85;">Rejected</div>
                                 </div>
                             </div>

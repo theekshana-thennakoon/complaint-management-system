@@ -617,6 +617,7 @@ class ComplaintsController extends Controller {
         $existingReply = $this->complaintModel->getComplaintReply($id);
         if ($existingReply) {
             $this->complaintModel->updateReply($existingReply->id, $reply_text, $attachment, $_SESSION['user_id']);
+            $this->complaintModel->updateComplaintStatus($id, 'Reply Received', 6);
         } else {
             $this->complaintModel->saveDepartmentReply($id, $complaint->forward_department_id ?? null, $reply_text, $attachment, $_SESSION['user_id']);
         }
@@ -626,6 +627,70 @@ class ComplaintsController extends Controller {
             ? 'complaints/show/' . $id
             : 'dashboard';
         redirect($redirect);
+    }
+
+    public function addManualReply($id) {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('dashboard');
+        }
+
+        $complaint = $this->complaintModel->getComplaintById($id);
+        if (!$complaint) {
+            flash('complaint_error', 'Complaint not found.', 'alert alert-danger');
+            redirect('dashboard');
+        }
+
+        $reply_text = isset($_POST['reply_text']) ? trim($_POST['reply_text']) : '';
+        if (empty($reply_text)) {
+            flash('complaint_error', 'Reply text cannot be empty.', 'alert alert-danger');
+            $redirect = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : 'complaints/show/' . $id;
+            header('Location: ' . $redirect);
+            exit;
+        }
+
+        $attachment = null;
+        if (!empty($_FILES['attachment']['name'])) {
+            $upload_dir = APPROOT . '/../public/uploads/replies/';
+            if (!is_dir($upload_dir)) {
+                @mkdir($upload_dir, 0755, true);
+            }
+            if ($_FILES['attachment']['error'] === UPLOAD_ERR_OK) {
+                $file_name = $_FILES['attachment']['name'];
+                $tmp_name = $_FILES['attachment']['tmp_name'];
+                $ext = pathinfo($file_name, PATHINFO_EXTENSION);
+                $new_name = 'reply_' . $id . '_' . time() . '_' . uniqid() . '.' . $ext;
+                $target_path = $upload_dir . $new_name;
+                if (move_uploaded_file($tmp_name, $target_path)) {
+                    $attachment = [
+                        'name' => $file_name,
+                        'path' => 'uploads/replies/' . $new_name
+                    ];
+                }
+            }
+        }
+
+        $department_id = !empty($_POST['department_id']) ? (int)$_POST['department_id'] : ($complaint->forward_department_id ?? null);
+        if (!$department_id) {
+            $dispatchedDepts = $this->complaintModel->getDispatchedDepartments($id);
+            if (!empty($dispatchedDepts)) {
+                $department_id = $dispatchedDepts[0]->id;
+            }
+        }
+
+        $existingReply = $this->complaintModel->getComplaintReply($id);
+        if ($existingReply) {
+            $this->complaintModel->updateReply($existingReply->id, $reply_text, $attachment, $_SESSION['user_id']);
+            $this->complaintModel->updateComplaintStatus($id, 'Reply Received', 6);
+            $this->complaintModel->logWorkflow($id, 7, 6, 'Reply Received', 'Manual reply updated: ' . mb_substr($reply_text, 0, 50), $_SESSION['user_id']);
+        } else {
+            $this->complaintModel->saveDepartmentReply($id, $department_id, $reply_text, $attachment, $_SESSION['user_id']);
+            $this->complaintModel->updateComplaintStatus($id, 'Reply Received', 6);
+        }
+
+        $_SESSION['sweet_success'] = 'Reply added successfully! Complaint status updated to Reply Received.';
+        $redirect = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : 'complaints/show/' . $id;
+        header('Location: ' . $redirect);
+        exit;
     }
 }
 

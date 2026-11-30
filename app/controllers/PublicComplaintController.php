@@ -107,7 +107,8 @@ class PubliccomplaintController extends Controller {
                 $complaint = $this->complaintModel->getComplaintByNo($ref);
                 if($complaint){
                     if($complaint->nic === $nic_or_mobile || $complaint->mobile === $nic_or_mobile){
-                        $complaint->attachments = $this->complaintModel->getAttachments($complaint->id);
+                        $complaint->attachments            = $this->complaintModel->getAttachments($complaint->id);
+                        $complaint->dispatched_departments = $this->complaintModel->getDispatchedDepartments($complaint->id);
                         $data['complaints'][] = $complaint;
                     } else {
                         $data['err'] = 'Verification failed. Reference Number and NIC / Mobile Number do not match.';
@@ -122,7 +123,8 @@ class PubliccomplaintController extends Controller {
                     if(!isLoggedIn()){
                         $data['err'] = 'NIC or Mobile number is required to verify identity.';
                     } else {
-                        $complaint->attachments = $this->complaintModel->getAttachments($complaint->id);
+                        $complaint->attachments            = $this->complaintModel->getAttachments($complaint->id);
+                        $complaint->dispatched_departments = $this->complaintModel->getDispatchedDepartments($complaint->id);
                         $data['complaints'][] = $complaint;
                     }
                 } else {
@@ -133,7 +135,8 @@ class PubliccomplaintController extends Controller {
                 $complaints = $this->complaintModel->getComplaintsByNicOrMobile($nic_or_mobile);
                 if(!empty($complaints)){
                     foreach($complaints as $c){
-                        $c->attachments = $this->complaintModel->getAttachments($c->id);
+                        $c->attachments            = $this->complaintModel->getAttachments($c->id);
+                        $c->dispatched_departments = $this->complaintModel->getDispatchedDepartments($c->id);
                         $data['complaints'][] = $c;
                     }
                 } else {

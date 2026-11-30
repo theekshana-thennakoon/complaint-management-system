@@ -93,6 +93,13 @@
                         <i class="fas fa-envelope me-1"></i> Send via Email
                     </button>
                     <?php endif; ?>
+                    <?php if (strpos(strtolower($data['complaint']->status), 'department') !== false || $data['complaint']->status == 'Sent to Department'): ?>
+                    <button type="button" class="btn btn-success btn-sm fw-semibold shadow-sm"
+                        onclick="openManualReplyModal(<?php echo $data['complaint']->id; ?>, '<?php echo htmlspecialchars($data['complaint']->complaint_no, ENT_QUOTES); ?>')"
+                        style="background: linear-gradient(135deg, #059669, #10b981); border:none; color:#fff;">
+                        <i class="fas fa-reply me-1"></i> Add Reply Manually
+                    </button>
+                    <?php endif; ?>
                     <?php if ($data['complaint']->status == 'Reply Received' || !empty($data['reply'])): ?>
                     <button type="button" class="btn btn-info btn-sm text-white fw-semibold"
                         onclick="openReplyModal(<?php echo $data['complaint']->id; ?>, '<?php echo htmlspecialchars($data['complaint']->complaint_no, ENT_QUOTES); ?>')">
@@ -195,6 +202,21 @@
                     <iframe srcdoc="<?php echo htmlspecialchars($letter_html, ENT_QUOTES, 'UTF-8'); ?>" width="100%" scrolling="no" onload="this.style.height = (this.contentWindow.document.documentElement.scrollHeight + 50) + 'px';" style="border: none; display: block; overflow: hidden;"></iframe>
                 </div>
             </div>
+
+            <?php if ((strpos(strtolower($data['complaint']->status), 'department') !== false || $data['complaint']->status == 'Sent to Department') && empty($data['reply']) && $data['complaint']->status != 'Reply Received'): ?>
+            <div class="card mb-4 border-0 shadow-sm rounded-4 overflow-hidden" style="border: 1px dashed #059669 !important; background: #f0fdf4;">
+                <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div>
+                        <h5 class="fw-bold mb-1 text-success"><i class="fas fa-paper-plane me-2"></i>Sent to Department</h5>
+                        <p class="text-muted mb-0 small">This complaint was forwarded to the department. If a reply is received outside the system (post, letter, email), you can record the reply manually.</p>
+                    </div>
+                    <button type="button" class="btn btn-success rounded-pill px-4 py-2 fw-semibold shadow-sm"
+                        onclick="openManualReplyModal(<?php echo $data['complaint']->id; ?>, '<?php echo htmlspecialchars($data['complaint']->complaint_no, ENT_QUOTES); ?>')">
+                        <i class="fas fa-reply me-1"></i> Add Reply Manually
+                    </button>
+                </div>
+            </div>
+            <?php endif; ?>
 
             <?php if (!empty($data['reply']) || $data['complaint']->status == 'Reply Received'): ?>
             <div class="card mb-4 border-0 shadow-sm rounded-4 overflow-hidden" style="border: 1px solid rgba(2,132,199,0.25) !important;">
@@ -855,7 +877,87 @@ function openReplyModal(complaintId, complaintNo) {
             document.getElementById('modalReplyText').value = '';
             document.getElementById('modalCurrentAttachment').innerHTML = '<span class="text-danger small">Failed to load reply data.</span>';
         });
+function openManualReplyModal(complaintId, complaintNo) {
+    document.getElementById('manualReplyModalComplaintNo').textContent = complaintNo;
+    const form = document.getElementById('manualReplyForm');
+    form.action = '<?php echo URLROOT; ?>/complaints/addManualReply/' + complaintId;
+    document.getElementById('manualReplyText').value = '';
+    const fileInput = document.getElementById('manualReplyAttachment');
+    if (fileInput) fileInput.value = '';
+    const modal = new bootstrap.Modal(document.getElementById('manualReplyModal'));
+    modal.show();
 }
 </script>
+
+<!-- Add Manual Reply Modal -->
+<div class="modal fade" id="manualReplyModal" tabindex="-1" aria-labelledby="manualReplyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header text-white px-4 py-3" style="background: linear-gradient(135deg, #059669, #10b981);">
+                <h5 class="modal-title fw-bold d-flex align-items-center gap-2 mb-0" id="manualReplyModalLabel">
+                    <i class="fas fa-reply"></i>
+                    <span>Add Reply Manually — <span id="manualReplyModalComplaintNo" class="text-warning"></span></span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="manualReplyForm" method="POST" action="" enctype="multipart/form-data">
+                <div class="modal-body p-4">
+                    <div class="alert alert-success bg-opacity-10 border border-success border-opacity-25 rounded-3 mb-3 d-flex align-items-center gap-2">
+                        <i class="fas fa-info-circle text-success fs-5"></i>
+                        <span class="small text-success">
+                            Enter the department's reply below. Submitting this form will record the reply and update the complaint status to <strong>Reply Received</strong>.
+                        </span>
+                    </div>
+
+                    <?php if (!empty($data['dispatched_departments']) && count($data['dispatched_departments']) > 1): ?>
+                    <div class="mb-3">
+                        <label for="manualReplyDept" class="form-label fw-bold text-secondary small text-uppercase mb-1">
+                            Replying Department
+                        </label>
+                        <select class="form-select rounded-3 border" id="manualReplyDept" name="department_id">
+                            <?php foreach($data['dispatched_departments'] as $ddept): ?>
+                                <option value="<?php echo $ddept->id; ?>"><?php echo htmlspecialchars($ddept->name); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <?php elseif (!empty($data['dispatched_departments'])): ?>
+                    <input type="hidden" name="department_id" value="<?php echo $data['dispatched_departments'][0]->id; ?>">
+                    <div class="mb-3 p-2 bg-light rounded-3 border">
+                        <small class="text-muted text-uppercase fw-bold" style="font-size:0.75rem;">Department:</small>
+                        <div class="fw-semibold text-dark"><?php echo htmlspecialchars($data['dispatched_departments'][0]->name); ?></div>
+                    </div>
+                    <?php elseif (!empty($data['complaint']->forward_department_id)): ?>
+                    <input type="hidden" name="department_id" value="<?php echo $data['complaint']->forward_department_id; ?>">
+                    <div class="mb-3 p-2 bg-light rounded-3 border">
+                        <small class="text-muted text-uppercase fw-bold" style="font-size:0.75rem;">Department:</small>
+                        <div class="fw-semibold text-dark"><?php echo htmlspecialchars($data['complaint']->department_name ?? 'N/A'); ?></div>
+                    </div>
+                    <?php endif; ?>
+
+                    <div class="mb-3">
+                        <label for="manualReplyText" class="form-label fw-bold text-secondary small text-uppercase mb-1">
+                            Reply Message / Remarks <span class="text-danger">*</span>
+                        </label>
+                        <textarea class="form-control rounded-3 border" id="manualReplyText" name="reply_text" rows="5" placeholder="Enter department response, decision or summary..." required style="resize:vertical;"></textarea>
+                    </div>
+
+                    <div class="p-3 rounded-3 border" style="background: #f8fafc;">
+                        <label for="manualReplyAttachment" class="form-label fw-bold small text-success mb-1 d-flex align-items-center">
+                            <i class="fas fa-paperclip me-2"></i> Attach Reply Document / File (Optional)
+                        </label>
+                        <input type="file" class="form-control form-control-sm border" id="manualReplyAttachment" name="attachment" style="background:#fff;">
+                        <div class="form-text small text-muted mt-1">Upload a scanned letter, report, or image file.</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 px-4 pb-4 pt-0">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success text-white rounded-pill px-4 fw-semibold shadow-sm">
+                        <i class="fas fa-check-circle me-1"></i> Submit Reply
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
 <?php require APPROOT . '/views/layout/footer.php'; ?>

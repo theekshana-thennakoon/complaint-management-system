@@ -114,6 +114,38 @@
                                         </div>
                                     </div>
                                 </div>
+
+                                <?php
+                                // --- Generated Letter Preview ---
+                                // Build the $data array that pdf_template.php expects
+                                $letterData = [
+                                    'complaint'              => $complaint,
+                                    'dispatched_departments' => !empty($complaint->dispatched_departments) ? $complaint->dispatched_departments : [],
+                                    'attachments'            => !empty($complaint->attachments) ? $complaint->attachments : [],
+                                ];
+                                // Temporarily swap $data so the template can use $data['complaint'] etc.
+                                $__savedData = $data;
+                                $data = $letterData;
+                                ob_start();
+                                require APPROOT . '/views/complaints/pdf_template.php';
+                                $letter_html = ob_get_clean();
+                                $data = $__savedData;
+                                ?>
+                                <div style="margin-top: 22px; border-top: 2px solid var(--primary-color); padding-top: 18px;">
+                                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+                                        <span style="background:var(--primary-color);color:#fff;border-radius:8px;padding:5px 14px;font-size:0.82rem;font-weight:700;letter-spacing:.5px;">
+                                            <i class="fas fa-file-alt"></i>&nbsp; Generated Letter
+                                        </span>
+                                        <span style="font-size:0.82rem;color:var(--text-secondary);">Official complaint letter for <?php echo htmlspecialchars($complaint->complaint_no); ?></span>
+                                    </div>
+                                    <iframe
+                                        srcdoc="<?php echo htmlspecialchars($letter_html, ENT_QUOTES, 'UTF-8'); ?>"
+                                        width="100%"
+                                        scrolling="no"
+                                        onload="this.style.height=(this.contentWindow.document.documentElement.scrollHeight+30)+'px';"
+                                        style="border:1px solid #dee2e6; border-radius:8px; display:block; overflow:hidden; min-height:400px; background:#fff;">
+                                    </iframe>
+                                </div>
                             </div>
                         <?php endforeach; ?>
                     </div>

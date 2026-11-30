@@ -1,4 +1,4 @@
-<?php require APPROOT . '/views/layout/header.php'; ?>
+﻿<?php require APPROOT . '/views/layout/header.php'; ?>
 
 <div class="container mt-5">
     <div class="main-content">
@@ -59,7 +59,7 @@
                     <div class="card-body p-4 d-flex align-items-center justify-content-between">
                         <div>
                             <h6 class="text-white-50 text-uppercase fw-bold mb-1">Total Users</h6>
-                            <h2 class="display-5 fw-bold mb-0"><?php echo $data['stats']['total']; ?></h2>
+                            <h2 class="display-5 fw-bold mb-0 text-white"><?php echo $data['stats']['total']; ?></h2>
                         </div>
                         <div class="bg-white bg-opacity-25 rounded-circle p-3">
                             <i class="fas fa-users fa-2x"></i>
@@ -73,7 +73,7 @@
                     <div class="card-body p-4 d-flex align-items-center justify-content-between">
                         <div>
                             <h6 class="text-white-50 text-uppercase fw-bold mb-1">Active Users</h6>
-                            <h2 class="display-5 fw-bold mb-0"><?php echo $data['stats']['active']; ?></h2>
+                            <h2 class="display-5 fw-bold mb-0 text-white"><?php echo $data['stats']['active']; ?></h2>
                         </div>
                         <div class="bg-white bg-opacity-25 rounded-circle p-3">
                             <i class="fas fa-user-check fa-2x"></i>
