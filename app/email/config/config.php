@@ -6,7 +6,7 @@ return [
         'port' => 587,
         'encryption' => 'tls',
         'username' => 'govsecncp@gmail.com',
-        'password' => 'pgqoptmaegfpuozc',
+        'password' => 'hzkzlnilnrhtmqnp',
         'from_email' => 'govsecncp@gmail.com',
         'from_name' => "Governor's Secretariat - Public Day Complaint System",
         'auth' => true,
