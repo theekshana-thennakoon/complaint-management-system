@@ -1,4 +1,4 @@
-﻿<?php require APPROOT . '/views/layout/header.php'; ?>
+<?php require APPROOT . '/views/layout/header.php'; ?>
 
 <div class="container-fluid mt-4 px-4">
     <div class="row">
@@ -8,7 +8,7 @@
             <?php flash('auth_error'); ?>
 
             <!-- Page Title -->
-            <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
                 <div class="d-flex align-items-center">
                     <i class="fas fa-crown fa-2x me-3" style="color: #6f42c1;"></i>
                     <div>
@@ -16,6 +16,7 @@
                         <small class="text-muted">Complaints approved by Government Secretary</small>
                     </div>
                 </div>
+                <?php require APPROOT . '/views/layout/print_complaints_widget.php'; ?>
             </div>
 
             <!-- ── Filter Bar (Clean & User-Friendly) ── -->

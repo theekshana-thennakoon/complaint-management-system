@@ -1,4 +1,4 @@
-﻿<?php require APPROOT . '/views/layout/header.php'; ?>
+<?php require APPROOT . '/views/layout/header.php'; ?>
 
 <div class="container-fluid mt-4 px-4">
     <div class="row">
@@ -7,8 +7,9 @@
             <?php flash('complaint_error'); ?>
             <?php flash('auth_error'); ?>
             
-            <div class="d-flex justify-content-between align-items-center mb-3 mt-2">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 mt-2 gap-2">
                 <h2 class="mb-0">Government Secretary Dashboard</h2>
+                <?php require APPROOT . '/views/layout/print_complaints_widget.php'; ?>
             </div>
 
             <!-- ── Filter Bar (Clean & User-Friendly) ── -->

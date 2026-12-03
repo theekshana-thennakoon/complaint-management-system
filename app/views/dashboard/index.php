@@ -207,7 +207,8 @@ canvas { max-height: 240px !important; }
             <?php $m = $data['month'] ?: date('Y-m'); echo date('F Y', strtotime($m.'-01')); ?> overview
         </p>
     </div>
-    <div class="d-flex gap-2 flex-wrap">
+    <div class="d-flex gap-2 flex-wrap align-items-center">
+        <?php require APPROOT . '/views/layout/print_complaints_widget.php'; ?>
         <a href="<?php echo URLROOT; ?>/complaints/create" class="btn btn-primary rounded-pill px-4 shadow-sm fw-semibold">
             <i class="fas fa-plus me-2"></i>New Complaint
         </a>

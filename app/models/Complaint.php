@@ -858,15 +858,13 @@ class Complaint {
      */
     public function logEmailSent(int $complaintId, int $userId, string $orgName, string $orgEmail): bool {
         $remarks = "Email sent to {$orgName} <{$orgEmail}>";
-        $this->db->query(
-            'INSERT INTO workflow_logs (complaint_id, action, performed_by, remarks, created_at)
-             VALUES (:complaint_id, :action, :performed_by, :remarks, NOW())'
-        );
-        $this->db->bind(':complaint_id', $complaintId);
-        $this->db->bind(':action', 'Email Sent');
-        $this->db->bind(':performed_by', $userId);
-        $this->db->bind(':remarks', $remarks);
-        return $this->db->execute();
+        $fromRoleId = isset($_SESSION['role_id']) ? (int)$_SESSION['role_id'] : null;
+        try {
+            return $this->logWorkflow($complaintId, $fromRoleId, 7, 'Email Sent', $remarks, $userId);
+        } catch (\Throwable $e) {
+            error_log('logEmailSent error: ' . $e->getMessage());
+            return false;
+        }
     }
 
     public function saveDepartmentReply($complaint_id, $department_id, $reply_text, $attachment = null, $user_id = null) {

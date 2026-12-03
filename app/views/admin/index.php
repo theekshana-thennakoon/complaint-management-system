@@ -1,4 +1,4 @@
-﻿<?php require APPROOT . '/views/layout/header.php'; ?>
+<?php require APPROOT . '/views/layout/header.php'; ?>
 
 <div class="container mt-5">
     <div class="main-content">
@@ -9,9 +9,10 @@
                     <span class="fs-4 text-mute fw-bold ms-2"><?php echo htmlspecialchars($_SESSION['user_province']); ?></span>
                 <?php endif; ?>
             </h2>
-            <div>
-                <button type="button" class="btn btn-outline-primary btn-lg rounded-pill shadow-sm px-4 me-2" data-bs-toggle="modal" data-bs-target="#addSignatoryModal"><i class="fas fa-file-signature me-2"></i> Add Sign Person</button>
-                <button type="button" class="btn btn-primary btn-lg rounded-pill shadow-sm px-4 me-2" data-bs-toggle="modal" data-bs-target="#addUserModal"><i class="fas fa-plus me-2"></i> Add New User</button>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <?php require APPROOT . '/views/layout/print_complaints_widget.php'; ?>
+                <button type="button" class="btn btn-outline-primary btn-lg rounded-pill shadow-sm px-4" data-bs-toggle="modal" data-bs-target="#addSignatoryModal"><i class="fas fa-file-signature me-2"></i> Add Sign Person</button>
+                <button type="button" class="btn btn-primary btn-lg rounded-pill shadow-sm px-4" data-bs-toggle="modal" data-bs-target="#addUserModal"><i class="fas fa-plus me-2"></i> Add New User</button>
             </div>
         </div>
         

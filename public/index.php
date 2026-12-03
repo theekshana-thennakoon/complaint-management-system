@@ -12,6 +12,7 @@ spl_autoload_register(function($className){
 
 // Load helpers
 require_once '../app/helpers/auth_helper.php';
+require_once '../app/helpers/sms_helper.php';
 
 // Init Core Library
 $init = new App();

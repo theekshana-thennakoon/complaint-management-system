@@ -160,4 +160,29 @@ class DashboardController extends Controller {
         ];
         $this->view('dashboard/index', $data);
     }
+
+    public function print_complaints(){
+        if(!isLoggedIn()){
+            redirect('auth');
+        }
+
+        $date = isset($_GET['date']) ? trim($_GET['date']) : '';
+        if(!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)){
+            $date = date('Y-m-d');
+        }
+
+        $complaints = $this->complaintModel->getComplaints(null, null, $date, null);
+        $autoprint = isset($_GET['autoprint']) && $_GET['autoprint'] == '1';
+
+        $data = [
+            'title' => 'Print All Complaints - ' . $date,
+            'date' => $date,
+            'complaints' => $complaints,
+            'autoprint' => $autoprint,
+            'province' => $_SESSION['user_province'] ?? '',
+            'printed_by' => $_SESSION['user_name'] ?? ''
+        ];
+
+        $this->view('dashboard/print_complaints', $data);
+    }
 }

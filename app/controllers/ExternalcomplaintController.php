@@ -74,6 +74,8 @@ class ExternalcomplaintController extends Controller {
                         $this->complaintModel->addAttachments($complaint_id, $uploaded_files);
                     }
 
+                    sendComplaintSms($data['mobile'] ?? '', "Your Complaint No is " . $data['complaint_no']);
+
                     $_SESSION['sweet_success'] = 'Complaint submitted successfully! Reference No: ' . $data['complaint_no'];
                     redirect('externalcomplaint/create');
                 } else {

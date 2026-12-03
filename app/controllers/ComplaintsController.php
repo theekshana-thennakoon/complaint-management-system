@@ -103,6 +103,7 @@ class ComplaintsController extends Controller {
             } else {
                 $complaint_id = $this->complaintModel->addComplaint($data, $details);
                 if($complaint_id){
+                    sendComplaintSms($data['mobile'] ?? '', "Your Complaint No is " . $data['complaint_no']);
                     $_SESSION['sweet_success'] = 'Complaint Created Successfully! Complaint No generated.';
                     $_SESSION['sweet_ref'] = $data['complaint_no'];
                     redirect('complaints/edit/' . $complaint_id);
@@ -119,8 +120,8 @@ class ComplaintsController extends Controller {
                 'email' => '',
                 'subject' => '',
                 'category_id' => '',
-                'letter_type' => '',
-                'district' => '',
+                'letter_type' => 'මහජන දින ලිපි',
+                'district' => 'අනුරාධපුරය',
                 'forward_department_id' => '',
                 'person' => '',
                 'description' => '',
@@ -280,6 +281,7 @@ class ComplaintsController extends Controller {
             }
 
             if ($this->complaintModel->dispatchToDepartments($id, $department_ids, $_SESSION['user_id'])) {
+                sendComplaintSms($complaint->mobile ?? '', "Your Complaint No is " . $complaint->complaint_no . ". It has been sent to the department.");
                 $_SESSION['sweet_success'] = 'Complaint Dispatched Successfully!';
                 $_SESSION['sweet_html'] = $deptHtml;
                 // Redirect back to the show page if available, else dashboard
@@ -553,14 +555,29 @@ class ComplaintsController extends Controller {
         // ── Send email ───────────────────────────────────────────────
         require_once APPROOT . '/helpers/mailer_helper.php';
         $mailSubject = 'Complaint Reference: ' . $complaint->complaint_no . ' — ' . ($complaint->subject ?? 'Complaint Forwarding Notice');
-        $result = sendComplaintEmail($orgEmail, $orgName, $mailSubject, $htmlBody);
 
-        if ($result['success']) {
-            // Log to workflow_logs
-            $this->complaintModel->logEmailSent((int)$id, (int)$_SESSION['user_id'], $orgName, $orgEmail);
-            echo json_encode(['success' => true, 'message' => 'Email sent successfully to ' . htmlspecialchars($orgEmail) . '.']);
-        } else {
-            echo json_encode(['success' => false, 'message' => $result['message']]);
+        ob_start();
+        try {
+            $result = sendComplaintEmail($orgEmail, $orgName, $mailSubject, $htmlBody);
+            if ($result['success']) {
+                // Log to workflow_logs
+                $this->complaintModel->logEmailSent((int)$id, (int)($_SESSION['user_id'] ?? 0), $orgName, $orgEmail);
+                if (ob_get_length() !== false) {
+                    ob_clean();
+                }
+                echo json_encode(['success' => true, 'message' => 'Email sent successfully to ' . htmlspecialchars($orgEmail) . '.']);
+            } else {
+                if (ob_get_length() !== false) {
+                    ob_clean();
+                }
+                echo json_encode(['success' => false, 'message' => $result['message']]);
+            }
+        } catch (\Throwable $e) {
+            if (ob_get_length() !== false) {
+                ob_clean();
+            }
+            error_log('sendEmail error: ' . $e->getMessage());
+            echo json_encode(['success' => false, 'message' => 'Failed to send email: ' . $e->getMessage()]);
         }
         exit;
     }
