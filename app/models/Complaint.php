@@ -140,7 +140,7 @@ class Complaint {
             } elseif ($sl === 'pending') {
                 $sql .= ' AND (c.status LIKE "%Pending%" OR c.status = "Draft") ';
             } elseif (strpos($sl, 'department') !== false || strpos($sl, 'sent to dept') !== false) {
-                $sql .= ' AND (c.status LIKE "%Department%" OR c.id IN (SELECT complaint_id FROM complaint_dispatches)) ';
+                $sql .= ' AND c.status LIKE "%Department%" ';
             } elseif (strpos($sl, 'reply received') !== false || $sl === 'replied') {
                 $sql .= ' AND (c.status LIKE "%Reply Received%" OR c.status = "Replied") ';
             } elseif (strpos($sl, 'pending ao') !== false || strpos($sl, 'approved by cc') !== false || strpos($sl, 'approved cc') !== false) {
@@ -219,7 +219,7 @@ class Complaint {
             } elseif ($sl === 'pending') {
                 $sql .= ' AND (c.status LIKE "%Pending%" OR c.status = "Draft") ';
             } elseif (strpos($sl, 'department') !== false || strpos($sl, 'sent to dept') !== false) {
-                $sql .= ' AND (c.status LIKE "%Department%" OR c.id IN (SELECT complaint_id FROM complaint_dispatches)) ';
+                $sql .= ' AND c.status LIKE "%Department%" ';
             } elseif (strpos($sl, 'reply received') !== false || $sl === 'replied') {
                 $sql .= ' AND (c.status LIKE "%Reply Received%" OR c.status = "Replied") ';
             } elseif (strpos($sl, 'pending ao') !== false || strpos($sl, 'approved by cc') !== false || strpos($sl, 'approved cc') !== false) {
@@ -374,7 +374,7 @@ class Complaint {
             } elseif ($sl === 'pending') {
                 $sql .= ' AND (c.status LIKE "%Pending%" OR c.status = "Draft") ';
             } elseif (strpos($sl, 'department') !== false || strpos($sl, 'sent to dept') !== false) {
-                $sql .= ' AND (c.status LIKE "%Department%" OR c.id IN (SELECT complaint_id FROM complaint_dispatches)) ';
+                $sql .= ' AND c.status LIKE "%Department%" ';
             } elseif (strpos($sl, 'reply received') !== false || $sl === 'replied') {
                 $sql .= ' AND (c.status LIKE "%Reply Received%" OR c.status = "Replied") ';
             } elseif (strpos($sl, 'pending ao') !== false || strpos($sl, 'approved by cc') !== false || strpos($sl, 'approved cc') !== false) {
@@ -517,7 +517,7 @@ class Complaint {
                 $summary['rejected_total']++;
             }
 
-            if ($this->isDispatched($c->id) || strpos($statusLower, 'department') !== false) {
+            if (strpos($statusLower, 'department') !== false) {
                 $summary['dispatched']++;
             }
         }
