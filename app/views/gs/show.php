@@ -114,6 +114,19 @@
                             <i class="fas fa-info-circle me-2"></i> You have already processed this complaint. 
                             <br><strong>Current Status:</strong> <?php echo htmlspecialchars($data['complaint']->status); ?>
                         </div>
+                        <?php if (!empty($data['can_reject_after_approve'])): ?>
+                            <form action="<?php echo URLROOT; ?>/gs/reject/<?php echo $data['complaint']->id; ?>" method="post" id="decisionForm" class="mt-3">
+                                <div class="mb-3">
+                                    <label for="remarks" class="form-label">Rejection Remarks (Required to reject after approval)</label>
+                                    <textarea name="remarks" id="remarks" class="form-control" rows="3" placeholder="Enter reason for rejecting this approved complaint"></textarea>
+                                </div>
+                                <div class="d-flex justify-content-end">
+                                    <button type="button" class="btn btn-danger" onclick="submitDecision('reject')">
+                                        <i class="fas fa-times-circle"></i> Reject (Return to AO)
+                                    </button>
+                                </div>
+                            </form>
+                        <?php endif; ?>
                     <?php endif; ?>
                 </div>
             </div>

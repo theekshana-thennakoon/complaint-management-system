@@ -72,12 +72,18 @@ class GsController extends Controller {
 
         $details = $this->complaintModel->getComplaintDetails($id);
         $rejections = $this->complaintModel->getRejectionLogs($id);
+        $can_reject_after_approve = (
+            $complaint->current_role_id != 3 &&
+            strpos($complaint->status ?? '', 'Reject') === false &&
+            ($complaint->status === 'Approved by GS' || $this->complaintModel->hasRoleLoggedAction($id, 3, 'Approve'))
+        );
 
         $data = [
             'complaint' => $complaint,
             'details' => $details,
             'rejections' => $rejections,
             'attachments' => $this->complaintModel->getAttachments($id),
+            'can_reject_after_approve' => $can_reject_after_approve,
             'remarks' => '',
             'remarks_err' => ''
         ];
@@ -92,7 +98,12 @@ class GsController extends Controller {
             $remarks = trim($_POST['remarks']);
             
             $complaint = $this->complaintModel->getComplaintById($id);
-            if (!$complaint || $complaint->current_role_id != 3) {
+            $can_reject = $complaint && (
+                $complaint->current_role_id == 3 ||
+                (strpos($complaint->status ?? '', 'Reject') === false &&
+                    ($complaint->status === 'Approved by GS' || $this->complaintModel->hasRoleLoggedAction($id, 3, 'Approve')))
+            );
+            if (!$can_reject) {
                 redirect('gs/index');
             }
 
@@ -125,7 +136,12 @@ class GsController extends Controller {
             }
 
             $complaint = $this->complaintModel->getComplaintById($id);
-            if (!$complaint || $complaint->current_role_id != 3) {
+            $can_reject = $complaint && (
+                $complaint->current_role_id == 3 ||
+                (strpos($complaint->status ?? '', 'Reject') === false &&
+                    ($complaint->status === 'Approved by GS' || $this->complaintModel->hasRoleLoggedAction($id, 3, 'Approve')))
+            );
+            if (!$can_reject) {
                 redirect('gs/index');
             }
 
