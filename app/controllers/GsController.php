@@ -145,13 +145,13 @@ class GsController extends Controller {
                 redirect('gs/index');
             }
 
-            // Send back to Administrative Officer (Role ID 4)
+            // Send back to Subject Officer (Role ID 6)
             $new_status = 'Rejected by GS';
-            $new_role_id = 4;
+            $new_role_id = 6;
             
             if ($this->complaintModel->updateComplaintStatus($id, $new_status, $new_role_id)) {
                 $this->complaintModel->logWorkflow($id, 3, $new_role_id, 'Reject', $remarks, $_SESSION['user_id']);
-                flash('complaint_success', 'Complaint rejected and returned to Administrative Officer for review.');
+                flash('complaint_success', 'Complaint rejected and returned to Subject Officer for review.');
                 redirect('gs/index');
             } else {
                 die('Something went wrong');

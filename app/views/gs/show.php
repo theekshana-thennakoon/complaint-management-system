@@ -102,7 +102,7 @@
                             </div>
                             <div class="d-flex gap-2 justify-content-end">
                                 <button type="button" class="btn btn-danger" onclick="submitDecision('reject')">
-                                    <i class="fas fa-times-circle"></i> Reject (Return to AO)
+                                    <i class="fas fa-times-circle"></i> Reject (Return to Subject Officer)
                                 </button>
                                 <button type="button" class="btn btn-success" onclick="submitDecision('approve')">
                                     <i class="fas fa-check-circle"></i> Approve (Forward to Subject & Governor)
@@ -122,7 +122,7 @@
                                 </div>
                                 <div class="d-flex justify-content-end">
                                     <button type="button" class="btn btn-danger" onclick="submitDecision('reject')">
-                                        <i class="fas fa-times-circle"></i> Reject (Return to AO)
+                                        <i class="fas fa-times-circle"></i> Reject (Return to Subject Officer)
                                     </button>
                                 </div>
                             </form>
@@ -147,7 +147,7 @@ function submitDecision(action) {
         form.action = '<?php echo URLROOT; ?>/gs/reject/<?php echo $data['complaint']->id; ?>';
         Swal.fire({
             title: 'Are you sure?',
-            text: 'Are you sure you want to REJECT this complaint and return it to the Administrative Officer?',
+            text: 'Are you sure you want to REJECT this complaint and return it to the Subject Officer?',
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',
