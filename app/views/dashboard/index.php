@@ -1025,6 +1025,12 @@ $allReplied  = $ass['reply_received'] ?? 0;
                         <input type="file" class="form-control form-control-sm border" id="modalReplyAttachment" name="attachment" style="background:#fff;">
                         <div class="form-text small text-muted mt-1">Upload a PDF, document, or image to replace or add attachment to this reply.</div>
                     </div>
+                    <div class="form-check form-switch mt-3 p-3 rounded-3 border bg-light d-flex align-items-center gap-2">
+                        <input class="form-check-input ms-0" type="checkbox" role="switch" id="modalReplyShowPublic" name="show_in_public" value="1">
+                        <label class="form-check-label fw-semibold small text-dark ms-2 mb-0" for="modalReplyShowPublic">
+                            <i class="fas fa-globe text-primary me-1"></i> Show this reply on Check Complaint Status page
+                        </label>
+                    </div>
                 </div>
                 <div class="modal-footer border-0 px-4 pb-4 pt-0">
                     <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
@@ -1340,6 +1346,8 @@ function openReplyModal(complaintId, complaintNo){
     document.getElementById('modalCurrentAttachment').innerHTML = '<div class="spinner-border spinner-border-sm text-primary me-2"></div> Loading...';
     const fi = document.getElementById('modalReplyAttachment');
     if(fi) fi.value='';
+    const pubToggle = document.getElementById('modalReplyShowPublic');
+    if(pubToggle) pubToggle.checked=false;
     new bootstrap.Modal(document.getElementById('replyModal')).show();
     fetch('<?php echo URLROOT; ?>/complaints/getReply/'+complaintId)
         .then(r=>r.json())
@@ -1350,6 +1358,8 @@ function openReplyModal(complaintId, complaintNo){
                 document.getElementById('replyDeptName').textContent=r.department_name||'N/A';
                 document.getElementById('replyDate').textContent=r.created_at?new Date(r.created_at).toLocaleString():'';
                 document.getElementById('replyReplier').textContent=r.replier_name?' ('+r.replier_name+')':'';
+                const pubToggleLoaded = document.getElementById('modalReplyShowPublic');
+                if(pubToggleLoaded) pubToggleLoaded.checked=(String(r.show_in_public)==='1');
                 if(r.attachment_path){
                     const dlUrl='<?php echo URLROOT; ?>/'+r.attachment_path;
                     document.getElementById('modalCurrentAttachment').innerHTML=`<div class="alert alert-light border d-flex align-items-center justify-content-between p-2 mb-0 rounded-3"><div class="d-flex align-items-center text-truncate me-2"><i class="fas fa-paperclip text-primary me-2 fs-5"></i><span class="fw-semibold text-truncate small">${r.attachment_name||'Attachment'}</span></div><a href="${dlUrl}" target="_blank" download class="btn btn-sm btn-outline-primary rounded-pill px-3 flex-shrink-0"><i class="fas fa-download me-1"></i>Download</a></div>`;
@@ -1374,6 +1384,8 @@ function openManualReplyModal(complaintId, complaintNo) {
     document.getElementById('manualReplyText').value = '';
     const fileInput = document.getElementById('manualReplyAttachment');
     if (fileInput) fileInput.value = '';
+    const pubToggle = document.getElementById('manualReplyShowPublic');
+    if (pubToggle) pubToggle.checked = false;
     const modal = new bootstrap.Modal(document.getElementById('manualReplyModal'));
     modal.show();
 }
@@ -1441,6 +1453,13 @@ function filterDepts(){
                         </label>
                         <input type="file" class="form-control form-control-sm border" id="manualReplyAttachment" name="attachment" style="background:#fff;">
                         <div class="form-text small text-muted mt-1">Upload a scanned letter, report, or image file.</div>
+                    </div>
+
+                    <div class="form-check form-switch mt-3 p-3 rounded-3 border bg-light d-flex align-items-center gap-2">
+                        <input class="form-check-input ms-0" type="checkbox" role="switch" id="manualReplyShowPublic" name="show_in_public" value="1">
+                        <label class="form-check-label fw-semibold small text-dark ms-2 mb-0" for="manualReplyShowPublic">
+                            <i class="fas fa-globe text-primary me-1"></i> Show this reply on Check Complaint Status page
+                        </label>
                     </div>
                 </div>
                 <div class="modal-footer border-0 px-4 pb-4 pt-0">

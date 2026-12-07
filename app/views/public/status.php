@@ -115,6 +115,38 @@
                                     </div>
                                 </div>
 
+                                <?php if(!empty($complaint->public_replies)): ?>
+                                    <div style="margin-top: 18px; border: 1px solid #bae6fd; background: #f0f9ff; border-radius: 10px; padding: 14px 16px;">
+                                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px; color:#0369a1; font-weight:700; font-size:0.95rem;">
+                                            <i class="fas fa-reply"></i> Official Reply
+                                        </div>
+                                        <?php foreach($complaint->public_replies as $pubReply): ?>
+                                            <div style="background:#fff; border:1px solid #e0f2fe; border-radius:8px; padding:12px 14px; margin-bottom:10px;">
+                                                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:6px; font-size:0.8rem; color:#64748b;">
+                                                    <span>
+                                                        <?php if(!empty($pubReply->department_name)): ?>
+                                                            <strong><?php echo htmlspecialchars($pubReply->department_name); ?></strong>
+                                                        <?php else: ?>
+                                                            <strong>Department Response</strong>
+                                                        <?php endif; ?>
+                                                    </span>
+                                                    <span><?php echo !empty($pubReply->created_at) ? htmlspecialchars(date('Y-m-d h:i A', strtotime($pubReply->created_at))) : ''; ?></span>
+                                                </div>
+                                                <div style="font-size:0.92rem; color:#0f172a; line-height:1.55;">
+                                                    <?php echo nl2br(htmlspecialchars($pubReply->reply_text ?? '')); ?>
+                                                </div>
+                                                <?php if(!empty($pubReply->attachment_path)): ?>
+                                                    <div style="margin-top:8px;">
+                                                        <a href="<?php echo URLROOT . '/' . htmlspecialchars($pubReply->attachment_path); ?>" target="_blank" style="text-decoration:none; color:#0284c7; font-size:0.85rem; font-weight:600;">
+                                                            <i class="fas fa-paperclip"></i> <?php echo htmlspecialchars($pubReply->attachment_name ?: 'Download Attachment'); ?>
+                                                        </a>
+                                                    </div>
+                                                <?php endif; ?>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    </div>
+                                <?php endif; ?>
+
                                 <?php
                                 // --- Generated Letter Preview ---
                                 // Build the $data array that pdf_template.php expects

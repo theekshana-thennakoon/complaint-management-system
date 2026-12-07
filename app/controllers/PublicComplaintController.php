@@ -111,6 +111,7 @@ class PubliccomplaintController extends Controller {
                     if($complaint->nic === $nic_or_mobile || $complaint->mobile === $nic_or_mobile){
                         $complaint->attachments            = $this->complaintModel->getAttachments($complaint->id);
                         $complaint->dispatched_departments = $this->complaintModel->getDispatchedDepartments($complaint->id);
+                        $complaint->public_replies         = $this->complaintModel->getPublicRepliesByComplaintId($complaint->id);
                         $data['complaints'][] = $complaint;
                     } else {
                         $data['err'] = 'Verification failed. Reference Number and NIC / Mobile Number do not match.';
@@ -127,6 +128,7 @@ class PubliccomplaintController extends Controller {
                     } else {
                         $complaint->attachments            = $this->complaintModel->getAttachments($complaint->id);
                         $complaint->dispatched_departments = $this->complaintModel->getDispatchedDepartments($complaint->id);
+                        $complaint->public_replies         = $this->complaintModel->getPublicRepliesByComplaintId($complaint->id);
                         $data['complaints'][] = $complaint;
                     }
                 } else {
@@ -139,6 +141,7 @@ class PubliccomplaintController extends Controller {
                     foreach($complaints as $c){
                         $c->attachments            = $this->complaintModel->getAttachments($c->id);
                         $c->dispatched_departments = $this->complaintModel->getDispatchedDepartments($c->id);
+                        $c->public_replies         = $this->complaintModel->getPublicRepliesByComplaintId($c->id);
                         $data['complaints'][] = $c;
                     }
                 } else {

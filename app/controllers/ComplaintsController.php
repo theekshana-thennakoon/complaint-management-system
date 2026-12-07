@@ -631,12 +631,14 @@ class ComplaintsController extends Controller {
             }
         }
 
+        $show_in_public = !empty($_POST['show_in_public']) ? 1 : 0;
+
         $existingReply = $this->complaintModel->getComplaintReply($id);
         if ($existingReply) {
-            $this->complaintModel->updateReply($existingReply->id, $reply_text, $attachment, $_SESSION['user_id']);
+            $this->complaintModel->updateReply($existingReply->id, $reply_text, $attachment, $_SESSION['user_id'], $show_in_public);
             $this->complaintModel->updateComplaintStatus($id, 'Reply Received', 6);
         } else {
-            $this->complaintModel->saveDepartmentReply($id, $complaint->forward_department_id ?? null, $reply_text, $attachment, $_SESSION['user_id']);
+            $this->complaintModel->saveDepartmentReply($id, $complaint->forward_department_id ?? null, $reply_text, $attachment, $_SESSION['user_id'], $show_in_public);
         }
 
         $_SESSION['sweet_success'] = 'Reply updated successfully!';
@@ -694,13 +696,15 @@ class ComplaintsController extends Controller {
             }
         }
 
+        $show_in_public = !empty($_POST['show_in_public']) ? 1 : 0;
+
         $existingReply = $this->complaintModel->getComplaintReply($id);
         if ($existingReply) {
-            $this->complaintModel->updateReply($existingReply->id, $reply_text, $attachment, $_SESSION['user_id']);
+            $this->complaintModel->updateReply($existingReply->id, $reply_text, $attachment, $_SESSION['user_id'], $show_in_public);
             $this->complaintModel->updateComplaintStatus($id, 'Reply Received', 6);
             $this->complaintModel->logWorkflow($id, 7, 6, 'Reply Received', 'Manual reply updated: ' . mb_substr($reply_text, 0, 50), $_SESSION['user_id']);
         } else {
-            $this->complaintModel->saveDepartmentReply($id, $department_id, $reply_text, $attachment, $_SESSION['user_id']);
+            $this->complaintModel->saveDepartmentReply($id, $department_id, $reply_text, $attachment, $_SESSION['user_id'], $show_in_public);
             $this->complaintModel->updateComplaintStatus($id, 'Reply Received', 6);
         }
 

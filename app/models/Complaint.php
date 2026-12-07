@@ -867,16 +867,18 @@ class Complaint {
         }
     }
 
-    public function saveDepartmentReply($complaint_id, $department_id, $reply_text, $attachment = null, $user_id = null) {
+    public function saveDepartmentReply($complaint_id, $department_id, $reply_text, $attachment = null, $user_id = null, $show_in_public = 0) {
         $attachment_name = $attachment['name'] ?? null;
         $attachment_path = $attachment['path'] ?? null;
+        $show_in_public = $show_in_public ? 1 : 0;
 
-        $this->db->query('INSERT INTO complaint_replies (complaint_id, department_id, reply_text, attachment_name, attachment_path, created_by) VALUES (:complaint_id, :department_id, :reply_text, :attachment_name, :attachment_path, :created_by)');
+        $this->db->query('INSERT INTO complaint_replies (complaint_id, department_id, reply_text, attachment_name, attachment_path, show_in_public, created_by) VALUES (:complaint_id, :department_id, :reply_text, :attachment_name, :attachment_path, :show_in_public, :created_by)');
         $this->db->bind(':complaint_id', $complaint_id);
         $this->db->bind(':department_id', $department_id);
         $this->db->bind(':reply_text', $reply_text);
         $this->db->bind(':attachment_name', $attachment_name);
         $this->db->bind(':attachment_path', $attachment_path);
+        $this->db->bind(':show_in_public', $show_in_public);
         $this->db->bind(':created_by', $user_id);
         $executed = $this->db->execute();
 
@@ -893,15 +895,17 @@ class Complaint {
         return false;
     }
 
-    public function updateReply($reply_id, $reply_text, $attachment = null, $user_id = null) {
+    public function updateReply($reply_id, $reply_text, $attachment = null, $user_id = null, $show_in_public = 0) {
+        $show_in_public = $show_in_public ? 1 : 0;
         if ($attachment && !empty($attachment['path'])) {
-            $this->db->query('UPDATE complaint_replies SET reply_text = :reply_text, attachment_name = :attachment_name, attachment_path = :attachment_path, updated_by = :updated_by WHERE id = :id');
+            $this->db->query('UPDATE complaint_replies SET reply_text = :reply_text, attachment_name = :attachment_name, attachment_path = :attachment_path, show_in_public = :show_in_public, updated_by = :updated_by WHERE id = :id');
             $this->db->bind(':attachment_name', $attachment['name']);
             $this->db->bind(':attachment_path', $attachment['path']);
         } else {
-            $this->db->query('UPDATE complaint_replies SET reply_text = :reply_text, updated_by = :updated_by WHERE id = :id');
+            $this->db->query('UPDATE complaint_replies SET reply_text = :reply_text, show_in_public = :show_in_public, updated_by = :updated_by WHERE id = :id');
         }
         $this->db->bind(':reply_text', $reply_text);
+        $this->db->bind(':show_in_public', $show_in_public);
         $this->db->bind(':updated_by', $user_id);
         $this->db->bind(':id', $reply_id);
         return $this->db->execute();
@@ -929,6 +933,18 @@ class Complaint {
             LEFT JOIN users u ON cr.created_by = u.id
             LEFT JOIN users uu ON cr.updated_by = uu.id
             WHERE cr.complaint_id = :complaint_id
+            ORDER BY cr.created_at DESC
+        ');
+        $this->db->bind(':complaint_id', $complaint_id);
+        return $this->db->resultSet();
+    }
+
+    public function getPublicRepliesByComplaintId($complaint_id) {
+        $this->db->query('
+            SELECT cr.*, d.name as department_name
+            FROM complaint_replies cr
+            LEFT JOIN departments d ON cr.department_id = d.id
+            WHERE cr.complaint_id = :complaint_id AND cr.show_in_public = 1
             ORDER BY cr.created_at DESC
         ');
         $this->db->bind(':complaint_id', $complaint_id);
