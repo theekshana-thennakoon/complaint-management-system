@@ -135,11 +135,36 @@
                                                 <div style="font-size:0.92rem; color:#0f172a; line-height:1.55;">
                                                     <?php echo nl2br(htmlspecialchars($pubReply->reply_text ?? '')); ?>
                                                 </div>
-                                                <?php if(!empty($pubReply->attachment_path)): ?>
-                                                    <div style="margin-top:8px;">
-                                                        <a href="<?php echo URLROOT . '/' . htmlspecialchars($pubReply->attachment_path); ?>" target="_blank" style="text-decoration:none; color:#0284c7; font-size:0.85rem; font-weight:600;">
-                                                            <i class="fas fa-paperclip"></i> <?php echo htmlspecialchars($pubReply->attachment_name ?: 'Download Attachment'); ?>
-                                                        </a>
+                                                <?php if(!empty($pubReply->attachment_path)):
+                                                    $attUrl = URLROOT . '/' . ltrim($pubReply->attachment_path, '/');
+                                                    $attName = $pubReply->attachment_name ?: basename($pubReply->attachment_path);
+                                                    $attExt = strtolower(pathinfo($pubReply->attachment_path, PATHINFO_EXTENSION));
+                                                ?>
+                                                    <div style="margin-top:12px; border-top:1px dashed #bae6fd; padding-top:10px;">
+                                                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                                                            <span style="color:#0369a1; font-size:0.85rem; font-weight:600;">
+                                                                <i class="fas fa-paperclip"></i> <?php echo htmlspecialchars($attName); ?>
+                                                            </span>
+                                                            <div style="display:flex; gap:10px; align-items:center;">
+                                                                <a href="<?php echo htmlspecialchars($attUrl); ?>" target="_blank" style="text-decoration:none; color:#0284c7; font-size:0.82rem; font-weight:600;">
+                                                                    <i class="fas fa-external-link-alt"></i> Open
+                                                                </a>
+                                                                <a href="<?php echo htmlspecialchars($attUrl); ?>" download style="text-decoration:none; color:#0284c7; font-size:0.82rem; font-weight:600;">
+                                                                    <i class="fas fa-download"></i> Download
+                                                                </a>
+                                                            </div>
+                                                        </div>
+                                                        <?php if($attExt === 'pdf'): ?>
+                                                            <iframe
+                                                                src="<?php echo htmlspecialchars($attUrl); ?>#view=FitH"
+                                                                width="100%"
+                                                                style="height: 600px; border: 1px solid #cbd5e1; border-radius: 8px; display: block; background: #fff;">
+                                                            </iframe>
+                                                        <?php elseif(in_array($attExt, ['jpg', 'jpeg', 'png', 'gif', 'webp'])): ?>
+                                                            <div style="text-align:center; background:#f8fafc; padding:8px; border:1px solid #cbd5e1; border-radius:8px;">
+                                                                <img src="<?php echo htmlspecialchars($attUrl); ?>" alt="<?php echo htmlspecialchars($attName); ?>" style="max-width:100%; max-height:600px; height:auto; border-radius:6px;">
+                                                            </div>
+                                                        <?php endif; ?>
                                                     </div>
                                                 <?php endif; ?>
                                             </div>
