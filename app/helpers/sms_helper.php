@@ -9,7 +9,7 @@
 if (!class_exists('TokenBody')) {
     class TokenBody {
         private string $username = 'GOVOFFNCPAPI';
-        private string $password = 'GOVOFFncp@9845 tewwa ';
+        private string $password = 'GOVOFFncp@9845';
 
         public function setUsername(string $username): void {
             $this->username = $username;
