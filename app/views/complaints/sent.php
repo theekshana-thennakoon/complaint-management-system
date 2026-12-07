@@ -74,12 +74,21 @@
                                         ?>
                                     </td>
                                     <td class="py-3 text-end">
-                                        <a href="<?php echo URLROOT; ?>/complaints/show/<?php echo $complaint->id; ?>" class="btn btn-sm btn-light text-primary rounded-pill px-3 shadow-sm" title="View Details">
-                                            <i class="fas fa-eye me-1"></i> View
+                                        <div class="d-inline-flex gap-2 flex-wrap justify-content-end">
+                                        <a href="<?php echo URLROOT; ?>/complaints/show/<?php echo $complaint->id; ?>" class="btn-action btn-action-view" title="View Details">
+                                            <i class="fas fa-eye"></i> View
                                         </a>
-                                        <?php if (strpos(strtolower($complaint->status), 'department') !== false || $complaint->status == 'Sent to Department' || $complaint->status == 'Approved by GS'): ?>
-                                        <button type="button" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm ms-1" title="Add Reply Manually" onclick="openManualReplyModal(<?php echo $complaint->id; ?>, '<?php echo htmlspecialchars($complaint->complaint_no, ENT_QUOTES); ?>')">
-                                            <i class="fas fa-reply me-1"></i> Add Reply
+                                        <?php if (strpos(strtolower($complaint->status), 'department') !== false || $complaint->status == 'Sent to Department' || $complaint->status == 'Approved by GS' || $complaint->status == 'Handed Over'): ?>
+                                        <button type="button" class="btn-action btn-action-manual-reply" title="Add Reply Manually" onclick="openManualReplyModal(<?php echo $complaint->id; ?>, '<?php echo htmlspecialchars($complaint->complaint_no, ENT_QUOTES); ?>')">
+                                            <i class="fas fa-reply"></i> Add Reply
+                                        </button>
+                                        <?php endif; ?>
+                                        <?php if ($complaint->status == 'Draft' || $complaint->status == 'Reply Received'): ?>
+                                        <button type="button" class="btn-action btn-action-handover" onclick="submitStatusChange(<?php echo $complaint->id; ?>, 'Handed Over')">
+                                            <i class="fas fa-hand-holding"></i> Handed Over
+                                        </button>
+                                        <button type="button" class="btn-action btn-action-complete" onclick="submitStatusChange(<?php echo $complaint->id; ?>, 'Completed')">
+                                            <i class="fas fa-clipboard-check"></i> Completed
                                         </button>
                                         <?php endif; ?>
                                         <?php 
@@ -93,6 +102,7 @@
                                         <button class="btn btn-sm btn-warning rounded-pill px-3 shadow-sm ms-1" title="View Departments" onclick='showDeptsModal(<?php echo json_encode($deptNames); ?>, "<?php echo htmlspecialchars($complaint->complaint_no, ENT_QUOTES); ?>")'>
                                             <i class="fas fa-building me-1"></i> Depts
                                         </button>
+                                        </div>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -181,6 +191,7 @@ document.addEventListener("DOMContentLoaded", function() {
     </main>
 </div>
 
+<?php require APPROOT . '/views/layout/status_change_form.php'; ?>
 <!-- Add Manual Reply Modal -->
 <div class="modal fade" id="manualReplyModal" tabindex="-1" aria-labelledby="manualReplyModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">

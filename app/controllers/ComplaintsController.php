@@ -556,9 +556,24 @@ class ComplaintsController extends Controller {
         require_once APPROOT . '/helpers/mailer_helper.php';
         $mailSubject = 'Complaint Reference: ' . $complaint->complaint_no . ' — ' . ($complaint->subject ?? 'Complaint Forwarding Notice');
 
+        $emailAttachments = [];
+        if (!empty($_FILES['attachments']['name'])) {
+            $names = (array)$_FILES['attachments']['name'];
+            $tmpNames = (array)$_FILES['attachments']['tmp_name'];
+            $errors = (array)$_FILES['attachments']['error'];
+            foreach ($names as $idx => $name) {
+                if (($errors[$idx] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK && !empty($tmpNames[$idx]) && is_uploaded_file($tmpNames[$idx])) {
+                    $emailAttachments[] = [
+                        'path' => $tmpNames[$idx],
+                        'name' => basename($name),
+                    ];
+                }
+            }
+        }
+
         ob_start();
         try {
-            $result = sendComplaintEmail($orgEmail, $orgName, $mailSubject, $htmlBody);
+            $result = sendComplaintEmail($orgEmail, $orgName, $mailSubject, $htmlBody, $emailAttachments);
             if ($result['success']) {
                 // Log to workflow_logs
                 $this->complaintModel->logEmailSent((int)$id, (int)($_SESSION['user_id'] ?? 0), $orgName, $orgEmail);
@@ -709,6 +724,47 @@ class ComplaintsController extends Controller {
         }
 
         $_SESSION['sweet_success'] = 'Reply added successfully! Complaint status updated to Reply Received.';
+        $redirect = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : 'complaints/show/' . $id;
+        header('Location: ' . $redirect);
+        exit;
+    }
+
+    public function changeStatus($id) {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('dashboard');
+        }
+
+        $complaint = $this->complaintModel->getComplaintById($id);
+        if (!$complaint) {
+            flash('complaint_error', 'Complaint not found.', 'alert alert-danger');
+            redirect('dashboard');
+        }
+
+        $new_status = isset($_POST['status']) ? trim($_POST['status']) : '';
+        $allowed_targets = ['Handed Over', 'Completed'];
+        $allowed_sources = ['Draft', 'Reply Received', 'Handed Over'];
+
+        if (!in_array($new_status, $allowed_targets, true) || !in_array($complaint->status, $allowed_sources, true)) {
+            flash('complaint_error', 'Invalid status transition.', 'alert alert-danger');
+            $redirect = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : 'complaints/show/' . $id;
+            header('Location: ' . $redirect);
+            exit;
+        }
+
+        if ($this->complaintModel->updateComplaintStatus($id, $new_status, $complaint->current_role_id)) {
+            $this->complaintModel->logWorkflow(
+                $id,
+                $_SESSION['user_role_id'] ?? 6,
+                $complaint->current_role_id,
+                $new_status,
+                'Status updated to ' . $new_status,
+                $_SESSION['user_id']
+            );
+            $_SESSION['sweet_success'] = 'Complaint status updated to ' . $new_status . '!';
+        } else {
+            flash('complaint_error', 'Failed to update complaint status.', 'alert alert-danger');
+        }
+
         $redirect = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : 'complaints/show/' . $id;
         header('Location: ' . $redirect);
         exit;

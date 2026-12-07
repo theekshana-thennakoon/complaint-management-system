@@ -472,6 +472,8 @@ class Complaint {
             'rejected_total' => 0,
             'dispatched'     => 0,
             'reply_received' => 0,
+            'handed_over'    => 0,
+            'completed'      => 0,
         ];
 
         foreach ($complaints as $c) {
@@ -483,6 +485,12 @@ class Complaint {
             }
             if ($status === 'Reply Received' || strpos($statusLower, 'reply received') !== false) {
                 $summary['reply_received']++;
+            }
+            if ($status === 'Handed Over') {
+                $summary['handed_over']++;
+            }
+            if ($status === 'Completed') {
+                $summary['completed']++;
             }
             if (strpos($status, 'Pending CC') !== false) {
                 $summary['pending_cc']++;

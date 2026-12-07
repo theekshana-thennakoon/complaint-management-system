@@ -93,17 +93,27 @@
                         <i class="fas fa-envelope me-1"></i> Send via Email
                     </button>
                     <?php endif; ?>
-                    <?php if (strpos(strtolower($data['complaint']->status), 'department') !== false || $data['complaint']->status == 'Sent to Department' || $data['complaint']->status == 'Approved by GS'): ?>
+                    <?php if (strpos(strtolower($data['complaint']->status), 'department') !== false || $data['complaint']->status == 'Sent to Department' || $data['complaint']->status == 'Approved by GS' || $data['complaint']->status == 'Handed Over'): ?>
                     <button type="button" class="btn btn-success btn-sm fw-semibold shadow-sm"
                         onclick="openManualReplyModal(<?php echo $data['complaint']->id; ?>, '<?php echo htmlspecialchars($data['complaint']->complaint_no, ENT_QUOTES); ?>')"
                         style="background: linear-gradient(135deg, #059669, #10b981); border:none; color:#fff;">
                         <i class="fas fa-reply me-1"></i> Add Reply Manually
                     </button>
                     <?php endif; ?>
+                    <?php if ($data['complaint']->status == 'Draft' || $data['complaint']->status == 'Reply Received'): ?>
+                    <button type="button" class="btn-action btn-action-handover"
+                        onclick="submitStatusChange(<?php echo $data['complaint']->id; ?>, 'Handed Over')">
+                        <i class="fas fa-hand-holding"></i> Handed Over
+                    </button>
+                    <button type="button" class="btn-action btn-action-complete"
+                        onclick="submitStatusChange(<?php echo $data['complaint']->id; ?>, 'Completed')">
+                        <i class="fas fa-clipboard-check"></i> Completed
+                    </button>
+                    <?php endif; ?>
                     <?php if ($data['complaint']->status == 'Reply Received' || !empty($data['reply'])): ?>
-                    <button type="button" class="btn btn-info btn-sm text-white fw-semibold"
+                    <button type="button" class="btn-action btn-action-reply"
                         onclick="openReplyModal(<?php echo $data['complaint']->id; ?>, '<?php echo htmlspecialchars($data['complaint']->complaint_no, ENT_QUOTES); ?>')">
-                        <i class="fas fa-reply me-1"></i> Update Reply
+                        <i class="fas fa-reply"></i> Update Reply
                     </button>
                     <?php endif; ?>
                 </div>
@@ -203,7 +213,7 @@
                 </div>
             </div>
 
-            <?php if ((strpos(strtolower($data['complaint']->status), 'department') !== false || $data['complaint']->status == 'Sent to Department' || $data['complaint']->status == 'Approved by GS') && empty($data['reply']) && $data['complaint']->status != 'Reply Received'): ?>
+            <?php if ((strpos(strtolower($data['complaint']->status), 'department') !== false || $data['complaint']->status == 'Sent to Department' || $data['complaint']->status == 'Approved by GS' || $data['complaint']->status == 'Handed Over') && empty($data['reply']) && $data['complaint']->status != 'Reply Received'): ?>
             <div class="card mb-4 border-0 shadow-sm rounded-4 overflow-hidden" style="border: 1px dashed #059669 !important; background: #f0fdf4;">
                 <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
                     <div>
@@ -546,6 +556,17 @@ document.addEventListener('DOMContentLoaded', initPopupSearch);
                         </div>
                     </div>
 
+                    <div class="mb-3">
+                        <label for="emailAttachments" class="form-label fw-semibold" style="font-size:13px;color:#374151;">
+                            <i class="fas fa-paperclip me-1" style="color:var(--primary-color, #2d9150);"></i> Attachments (Optional)
+                        </label>
+                        <input type="file" id="emailAttachments" name="attachments[]" multiple class="form-control form-control-sm"
+                               style="border-radius:10px;border:2px solid #e2e8f0;padding:8px 12px;">
+                        <div class="form-text" style="font-size:11.5px;color:#9ca3af;">
+                            You can select one or more files (PDF, images, documents) to attach.
+                        </div>
+                    </div>
+
                     <p style="font-size:11.5px;color:#9ca3af;margin-top:8px;">
                         <i class="fas fa-info-circle me-1"></i>
                         A formally formatted email containing all complaint details will be sent to the provided address.
@@ -654,6 +675,8 @@ function openEmailModal() {
     // Reset
     document.getElementById('emailOrgName').value = '';
     document.getElementById('emailOrgEmail').value = '';
+    const emailAttInput = document.getElementById('emailAttachments');
+    if (emailAttInput) emailAttInput.value = '';
     ['emailOrgNameErr','emailOrgEmailErr'].forEach(id => document.getElementById(id).classList.add('d-none'));
     ['emailOrgNameWrapper','emailOrgEmailWrapper'].forEach(id => {
         const el = document.getElementById(id);
@@ -723,6 +746,12 @@ function submitEmail() {
     const formData = new FormData();
     formData.append('org_name',  document.getElementById('emailOrgName').value.trim());
     formData.append('org_email', document.getElementById('emailOrgEmail').value.trim());
+    const emailAttInput = document.getElementById('emailAttachments');
+    if (emailAttInput && emailAttInput.files.length > 0) {
+        for (let i = 0; i < emailAttInput.files.length; i++) {
+            formData.append('attachments[]', emailAttInput.files[i]);
+        }
+    }
 
     fetch('<?php echo URLROOT; ?>/complaints/sendEmail/<?php echo $data['complaint']->id; ?>', {
         method: 'POST',
@@ -888,6 +917,8 @@ function openReplyModal(complaintId, complaintNo) {
             document.getElementById('modalReplyText').value = '';
             document.getElementById('modalCurrentAttachment').innerHTML = '<span class="text-danger small">Failed to load reply data.</span>';
         });
+}
+
 function openManualReplyModal(complaintId, complaintNo) {
     document.getElementById('manualReplyModalComplaintNo').textContent = complaintNo;
     const form = document.getElementById('manualReplyForm');
@@ -902,6 +933,7 @@ function openManualReplyModal(complaintId, complaintNo) {
 }
 </script>
 
+<?php require APPROOT . '/views/layout/status_change_form.php'; ?>
 <!-- Add Manual Reply Modal -->
 <div class="modal fade" id="manualReplyModal" tabindex="-1" aria-labelledby="manualReplyModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">

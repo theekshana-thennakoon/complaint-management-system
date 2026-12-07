@@ -419,6 +419,8 @@
                                 strpos($data['complaint']->status, 'Approved by GS') !== false ||
                                 strpos(strtolower($data['complaint']->status), 'department') !== false ||
                                 strpos(strtolower($data['complaint']->status), 'reply received') !== false ||
+                                strpos(strtolower($data['complaint']->status), 'handed over') !== false ||
+                                strpos(strtolower($data['complaint']->status), 'completed') !== false ||
                                 !empty($data['complaint']->is_dispatched) ||
                                 (isset($data['dispatched_departments']) && !empty($data['dispatched_departments']))
                             );

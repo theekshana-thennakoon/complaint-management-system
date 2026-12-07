@@ -5,7 +5,7 @@
  * Sends HTML emails using PHPMailer via SMTP configuration.
  */
 
-function sendComplaintEmail(string $toEmail, string $toName, string $subject, string $htmlBody): array
+function sendComplaintEmail(string $toEmail, string $toName, string $subject, string $htmlBody, array $attachments = []): array
 {
     $phpmailerPath = dirname(__DIR__) . '/email/PHPMailer/src/';
     $configPath    = dirname(__DIR__) . '/email/config/config.php';
@@ -66,6 +66,14 @@ function sendComplaintEmail(string $toEmail, string $toName, string $subject, st
             $mail->Subject = $subject;
             $mail->Body    = $htmlBody;
             $mail->AltBody = strip_tags($htmlBody);
+
+            foreach ($attachments as $att) {
+                $path = is_array($att) ? ($att['path'] ?? '') : $att;
+                $name = is_array($att) ? ($att['name'] ?? basename($path)) : basename($path);
+                if ($path !== '' && file_exists($path)) {
+                    $mail->addAttachment($path, $name);
+                }
+            }
 
             $mail->send();
             return ['success' => true, 'message' => 'Email sent successfully.'];

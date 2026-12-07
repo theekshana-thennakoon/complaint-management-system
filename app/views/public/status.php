@@ -136,7 +136,8 @@
                                                     <?php echo nl2br(htmlspecialchars($pubReply->reply_text ?? '')); ?>
                                                 </div>
                                                 <?php if(!empty($pubReply->attachment_path)):
-                                                    $attUrl = URLROOT . '/' . ltrim($pubReply->attachment_path, '/');
+                                                    $basePath = rtrim((string)(parse_url(URLROOT, PHP_URL_PATH) ?? ''), '/');
+                                                    $attUrl = $basePath . '/' . ltrim($pubReply->attachment_path, '/');
                                                     $attName = $pubReply->attachment_name ?: basename($pubReply->attachment_path);
                                                     $attExt = strtolower(pathinfo($pubReply->attachment_path, PATHINFO_EXTENSION));
                                                 ?>
@@ -155,11 +156,17 @@
                                                             </div>
                                                         </div>
                                                         <?php if($attExt === 'pdf'): ?>
-                                                            <iframe
-                                                                src="<?php echo htmlspecialchars($attUrl); ?>#view=FitH"
+                                                            <object
+                                                                data="<?php echo htmlspecialchars($attUrl); ?>#view=FitH"
+                                                                type="application/pdf"
                                                                 width="100%"
                                                                 style="height: 600px; border: 1px solid #cbd5e1; border-radius: 8px; display: block; background: #fff;">
-                                                            </iframe>
+                                                                <iframe
+                                                                    src="<?php echo htmlspecialchars($attUrl); ?>#view=FitH"
+                                                                    width="100%"
+                                                                    style="height: 600px; border: none; display: block; background: #fff;">
+                                                                </iframe>
+                                                            </object>
                                                         <?php elseif(in_array($attExt, ['jpg', 'jpeg', 'png', 'gif', 'webp'])): ?>
                                                             <div style="text-align:center; background:#f8fafc; padding:8px; border:1px solid #cbd5e1; border-radius:8px;">
                                                                 <img src="<?php echo htmlspecialchars($attUrl); ?>" alt="<?php echo htmlspecialchars($attName); ?>" style="max-width:100%; max-height:600px; height:auto; border-radius:6px;">

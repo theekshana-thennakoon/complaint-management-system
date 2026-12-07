@@ -136,8 +136,10 @@ class DashboardController extends Controller {
                 'pending'  => $status_summary['pending_total'],
                 'approved' => $status_summary['approved_total'],
                 'rejected' => $status_summary['rejected_total'],
-                'sent'     => $status_summary['dispatched'],
-                'replied'  => $status_summary['reply_received'] ?? 0
+                'sent'       => $status_summary['dispatched'],
+                'replied'    => $status_summary['reply_received'] ?? 0,
+                'handed_over'=> $status_summary['handed_over'] ?? 0,
+                'completed'  => $status_summary['completed'] ?? 0
             ],
             'status_summary' => $status_summary,
             'all_status_summary' => $all_status_summary,

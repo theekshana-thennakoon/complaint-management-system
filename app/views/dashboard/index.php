@@ -258,6 +258,8 @@ canvas { max-height: 240px !important; }
                         'Rejected' => ['Rejected', 'fas fa-times-circle', 'danger', $ss['rejected_total']],
                         'Sent to Department' => ['Sent to Dept', 'fas fa-paper-plane', 'dark', $ss['dispatched']],
                         'Reply Received' => ['Reply Received', 'fas fa-reply', 'info', $ss['reply_received'] ?? 0],
+                        'Handed Over' => ['Handed Over', 'fas fa-hand-holding', 'primary', $ss['handed_over'] ?? 0],
+                        'Completed' => ['Completed', 'fas fa-clipboard-check', 'success', $ss['completed'] ?? 0],
                     ];
                     foreach($statusLinks as $key => [$label, $icon, $color, $count]):
                         $active = ($sf === $key) ? 'active bg-primary text-white' : '';
@@ -334,13 +336,15 @@ $allTotal    = $ass['total']          ?? 0;
 $allPending  = $ass['pending_total']  ?? 0;
 $allApproved = $ass['approved_total'] ?? 0;
 $allRejected = $ass['rejected_total'] ?? 0;
-$allSent     = $ass['dispatched']     ?? 0;
-$allReplied  = $ass['reply_received'] ?? 0;
+$allSent       = $ass['dispatched']     ?? 0;
+$allReplied    = $ass['reply_received'] ?? 0;
+$allHandedOver = $ass['handed_over']    ?? 0;
+$allCompleted  = $ass['completed']      ?? 0;
 ?>
 <div class="row g-3 mb-4">
 
     <!-- Total -->
-    <div class="col-6 col-md-4 col-lg-2">
+    <div class="col-6 col-md-4 col-lg-3">
         <div class="card stat-card text-white h-100 shadow" style="background:linear-gradient(135deg,#1e3c72,#2a5298);">
             <div class="card-body d-flex flex-column gap-2 p-3">
                 <div class="d-flex align-items-center gap-3">
@@ -355,12 +359,12 @@ $allReplied  = $ass['reply_received'] ?? 0;
                     <span style="font-size:.7rem;opacity:.8;"><i class="fas fa-globe me-1"></i>Total: <strong><?php echo $allTotal; ?></strong></span>
                 </div>
             </div>
-            <div class="card-footer"><a href="<?php echo URLROOT; ?>/dashboard">View All &rarr;</a></div>
+            <div class="card-footer"><a href="<?php echo URLROOT; ?>/dashboard?status=&<?php echo $qs; ?>">View All &rarr;</a></div>
         </div>
     </div>
 
     <!-- Pending -->
-    <div class="col-6 col-md-4 col-lg-2">
+    <div class="col-6 col-md-4 col-lg-3">
         <div class="card stat-card text-white h-100 shadow" style="background:linear-gradient(135deg,#b45309,#f59e0b);">
             <div class="card-body d-flex flex-column gap-2 p-3">
                 <div class="d-flex align-items-center gap-3">
@@ -375,12 +379,12 @@ $allReplied  = $ass['reply_received'] ?? 0;
                     <span style="font-size:.7rem;opacity:.8;"><i class="fas fa-globe me-1"></i>Total: <strong><?php echo $allPending; ?></strong></span>
                 </div>
             </div>
-            <div class="card-footer"><a href="<?php echo URLROOT; ?>/dashboard?status=Pending">View &rarr;</a></div>
+            <div class="card-footer"><a href="<?php echo URLROOT; ?>/dashboard?status=Pending&<?php echo $qs; ?>">View &rarr;</a></div>
         </div>
     </div>
 
     <!-- Approved -->
-    <div class="col-6 col-md-4 col-lg-2">
+    <div class="col-6 col-md-4 col-lg-3">
         <div class="card stat-card text-white h-100 shadow" style="background:linear-gradient(135deg,#166534,#22c55e);">
             <div class="card-body d-flex flex-column gap-2 p-3">
                 <div class="d-flex align-items-center gap-3">
@@ -395,12 +399,12 @@ $allReplied  = $ass['reply_received'] ?? 0;
                     <span style="font-size:.7rem;opacity:.8;"><i class="fas fa-globe me-1"></i>Total: <strong><?php echo $allApproved; ?></strong></span>
                 </div>
             </div>
-            <div class="card-footer"><a href="<?php echo URLROOT; ?>/dashboard?status=Approved">View &rarr;</a></div>
+            <div class="card-footer"><a href="<?php echo URLROOT; ?>/dashboard?status=Approved&<?php echo $qs; ?>">View &rarr;</a></div>
         </div>
     </div>
 
     <!-- Rejected -->
-    <div class="col-6 col-md-4 col-lg-2">
+    <div class="col-6 col-md-4 col-lg-3">
         <div class="card stat-card text-white h-100 shadow" style="background:linear-gradient(135deg,#991b1b,#ef4444);">
             <div class="card-body d-flex flex-column gap-2 p-3">
                 <div class="d-flex align-items-center gap-3">
@@ -415,12 +419,12 @@ $allReplied  = $ass['reply_received'] ?? 0;
                     <span style="font-size:.7rem;opacity:.8;"><i class="fas fa-globe me-1"></i>Total: <strong><?php echo $allRejected; ?></strong></span>
                 </div>
             </div>
-            <div class="card-footer"><a href="<?php echo URLROOT; ?>/dashboard?status=Rejected">View &rarr;</a></div>
+            <div class="card-footer"><a href="<?php echo URLROOT; ?>/dashboard?status=Rejected&<?php echo $qs; ?>">View &rarr;</a></div>
         </div>
     </div>
 
     <!-- Sent -->
-    <div class="col-6 col-md-4 col-lg-2">
+    <div class="col-6 col-md-4 col-lg-3">
         <div class="card stat-card text-white h-100 shadow" style="background:linear-gradient(135deg,#1e40af,#3b82f6);">
             <div class="card-body d-flex flex-column gap-2 p-3">
                 <div class="d-flex align-items-center gap-3">
@@ -435,12 +439,12 @@ $allReplied  = $ass['reply_received'] ?? 0;
                     <span style="font-size:.7rem;opacity:.8;"><i class="fas fa-globe me-1"></i>Total: <strong><?php echo $allSent; ?></strong></span>
                 </div>
             </div>
-            <div class="card-footer"><a href="<?php echo URLROOT; ?>/complaints/sent">View &rarr;</a></div>
+            <div class="card-footer"><a href="<?php echo URLROOT; ?>/dashboard?status=Sent+to+Department&<?php echo $qs; ?>">View &rarr;</a></div>
         </div>
     </div>
 
     <!-- Reply Received -->
-    <div class="col-6 col-md-4 col-lg-2">
+    <div class="col-6 col-md-4 col-lg-3">
         <div class="card stat-card text-white h-100 shadow" style="background:linear-gradient(135deg,#0e7490,#06b6d4);">
             <div class="card-body d-flex flex-column gap-2 p-3">
                 <div class="d-flex align-items-center gap-3">
@@ -455,7 +459,47 @@ $allReplied  = $ass['reply_received'] ?? 0;
                     <span style="font-size:.7rem;opacity:.8;"><i class="fas fa-globe me-1"></i>Total: <strong><?php echo $allReplied; ?></strong></span>
                 </div>
             </div>
-            <div class="card-footer"><a href="<?php echo URLROOT; ?>/dashboard?status=Reply+Received">View &rarr;</a></div>
+            <div class="card-footer"><a href="<?php echo URLROOT; ?>/dashboard?status=Reply+Received&<?php echo $qs; ?>">View &rarr;</a></div>
+        </div>
+    </div>
+
+    <!-- Handed Over -->
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card stat-card text-white h-100 shadow" style="background:linear-gradient(135deg,#4338ca,#6366f1);">
+            <div class="card-body d-flex flex-column gap-2 p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="icon-wrap"><i class="fas fa-hand-holding"></i></div>
+                    <div>
+                        <div class="stat-num"><?php echo $data['stats']['handed_over'] ?? 0; ?></div>
+                        <div class="stat-lbl">Handed Over</div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center pt-1 border-top border-white border-opacity-25 mt-1">
+                    <span style="font-size:.7rem;opacity:.8;"><i class="fas fa-user me-1"></i>Mine</span>
+                    <span style="font-size:.7rem;opacity:.8;"><i class="fas fa-globe me-1"></i>Total: <strong><?php echo $allHandedOver; ?></strong></span>
+                </div>
+            </div>
+            <div class="card-footer"><a href="<?php echo URLROOT; ?>/dashboard?status=Handed+Over&<?php echo $qs; ?>">View &rarr;</a></div>
+        </div>
+    </div>
+
+    <!-- Completed -->
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card stat-card text-white h-100 shadow" style="background:linear-gradient(135deg,#047857,#10b981);">
+            <div class="card-body d-flex flex-column gap-2 p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="icon-wrap"><i class="fas fa-clipboard-check"></i></div>
+                    <div>
+                        <div class="stat-num"><?php echo $data['stats']['completed'] ?? 0; ?></div>
+                        <div class="stat-lbl">Completed</div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center pt-1 border-top border-white border-opacity-25 mt-1">
+                    <span style="font-size:.7rem;opacity:.8;"><i class="fas fa-user me-1"></i>Mine</span>
+                    <span style="font-size:.7rem;opacity:.8;"><i class="fas fa-globe me-1"></i>Total: <strong><?php echo $allCompleted; ?></strong></span>
+                </div>
+            </div>
+            <div class="card-footer"><a href="<?php echo URLROOT; ?>/dashboard?status=Completed&<?php echo $qs; ?>">View &rarr;</a></div>
         </div>
     </div>
 </div>
@@ -811,6 +855,8 @@ $allReplied  = $ass['reply_received'] ?? 0;
                             <td><?php
                                 $st = $complaint->status;
                                 if(strpos($st,'Reject')!==false)       echo '<span class="status-pill bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25"><i class="fas fa-times-circle me-1"></i>'.htmlspecialchars($st).'</span>';
+                                elseif($st=='Completed')                echo '<span class="status-pill bg-success bg-opacity-10 text-success border border-success border-opacity-25"><i class="fas fa-clipboard-check me-1"></i>Completed</span>';
+                                elseif($st=='Handed Over')              echo '<span class="status-pill bg-info bg-opacity-10 text-info border border-info border-opacity-25"><i class="fas fa-hand-holding me-1"></i>Handed Over</span>';
                                 elseif($st=='Reply Received')           echo '<span class="status-pill bg-info bg-opacity-10 text-info border border-info border-opacity-25"><i class="fas fa-reply me-1"></i>'.htmlspecialchars($st).'</span>';
                                 elseif(strpos($st,'Department')!==false)echo '<span class="status-pill bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25"><i class="fas fa-paper-plane me-1"></i>'.htmlspecialchars($st).'</span>';
                                 elseif(strpos($st,'Approved')!==false)  echo '<span class="status-pill bg-success bg-opacity-10 text-success border border-success border-opacity-25"><i class="fas fa-check-circle me-1"></i>'.htmlspecialchars($st).'</span>';
@@ -818,17 +864,21 @@ $allReplied  = $ass['reply_received'] ?? 0;
                             ?></td>
                             <td class="d-flex gap-2 flex-wrap">
                                 <?php if($complaint->status == 'Draft'): ?>
-                                <a href="<?php echo URLROOT; ?>/complaints/edit/<?php echo $complaint->id; ?>" class="btn btn-sm btn-secondary rounded-pill px-3 shadow-sm"><i class="fas fa-edit me-1"></i>Edit</a>
+                                <a href="<?php echo URLROOT; ?>/complaints/edit/<?php echo $complaint->id; ?>" class="btn-action btn-action-edit"><i class="fas fa-edit"></i>Edit</a>
                                 <?php elseif(strpos($complaint->status,'Reject')!==false): ?>
-                                <a href="<?php echo URLROOT; ?>/complaints/show/<?php echo $complaint->id; ?>" class="btn btn-sm btn-danger rounded-pill px-3 shadow-sm"><i class="fas fa-exclamation-circle me-1"></i>Fix</a>
+                                <a href="<?php echo URLROOT; ?>/complaints/show/<?php echo $complaint->id; ?>" class="btn-action btn-action-fix"><i class="fas fa-exclamation-circle"></i>Fix</a>
                                 <?php else: ?>
-                                <a href="<?php echo URLROOT; ?>/complaints/show/<?php echo $complaint->id; ?>" class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm"><i class="fas fa-eye me-1"></i>View</a>
+                                <a href="<?php echo URLROOT; ?>/complaints/show/<?php echo $complaint->id; ?>" class="btn-action btn-action-view"><i class="fas fa-eye"></i>View</a>
                                 <?php endif; ?>
                                 <?php if($complaint->status == 'Reply Received'): ?>
-                                <button type="button" class="btn btn-sm btn-info text-white rounded-pill px-3 shadow-sm" onclick="openReplyModal(<?php echo $complaint->id; ?>,'<?php echo htmlspecialchars($complaint->complaint_no,ENT_QUOTES); ?>')"><i class="fas fa-reply me-1"></i>Reply</button>
+                                <button type="button" class="btn-action btn-action-reply" onclick="openReplyModal(<?php echo $complaint->id; ?>,'<?php echo htmlspecialchars($complaint->complaint_no,ENT_QUOTES); ?>')"><i class="fas fa-reply"></i>Reply</button>
                                 <?php endif; ?>
-                                <?php if(strpos(strtolower($complaint->status), 'department') !== false || $complaint->status == 'Sent to Department' || $complaint->status == 'Approved by GS'): ?>
-                                <button type="button" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm" onclick="openManualReplyModal(<?php echo $complaint->id; ?>,'<?php echo htmlspecialchars($complaint->complaint_no,ENT_QUOTES); ?>')"><i class="fas fa-reply me-1"></i>Add Reply</button>
+                                <?php if(strpos(strtolower($complaint->status), 'department') !== false || $complaint->status == 'Sent to Department' || $complaint->status == 'Approved by GS' || $complaint->status == 'Handed Over'): ?>
+                                <button type="button" class="btn-action btn-action-manual-reply" onclick="openManualReplyModal(<?php echo $complaint->id; ?>,'<?php echo htmlspecialchars($complaint->complaint_no,ENT_QUOTES); ?>')"><i class="fas fa-reply"></i>Add Reply</button>
+                                <?php endif; ?>
+                                <?php if($complaint->status == 'Draft' || $complaint->status == 'Reply Received'): ?>
+                                <button type="button" class="btn-action btn-action-handover" onclick="submitStatusChange(<?php echo $complaint->id; ?>,'Handed Over')"><i class="fas fa-hand-holding"></i>Handed Over</button>
+                                <button type="button" class="btn-action btn-action-complete" onclick="submitStatusChange(<?php echo $complaint->id; ?>,'Completed')"><i class="fas fa-clipboard-check"></i>Completed</button>
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -863,13 +913,17 @@ $allReplied  = $ass['reply_received'] ?? 0;
                                 if($complaint->status=='Reply Received') echo '<span class="status-pill bg-info bg-opacity-10 text-info border border-info border-opacity-25"><i class="fas fa-reply me-1"></i>Reply Received</span>';
                                 else echo '<span class="status-pill bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25">'.htmlspecialchars($complaint->status).'</span>';
                             ?></td>
-                            <td class="d-flex gap-2">
-                                <a href="<?php echo URLROOT; ?>/complaints/show/<?php echo $complaint->id; ?>" class="btn btn-sm btn-outline-success rounded-pill px-3 shadow-sm"><i class="fas fa-eye me-1"></i>View</a>
+                            <td class="d-flex gap-2 flex-wrap">
+                                <a href="<?php echo URLROOT; ?>/complaints/show/<?php echo $complaint->id; ?>" class="btn-action btn-action-view"><i class="fas fa-eye"></i>View</a>
                                 <?php if($complaint->status=='Reply Received'): ?>
-                                <button type="button" class="btn btn-sm btn-info text-white rounded-pill px-3 shadow-sm" onclick="openReplyModal(<?php echo $complaint->id; ?>,'<?php echo htmlspecialchars($complaint->complaint_no,ENT_QUOTES); ?>')"><i class="fas fa-reply me-1"></i>Reply</button>
+                                <button type="button" class="btn-action btn-action-reply" onclick="openReplyModal(<?php echo $complaint->id; ?>,'<?php echo htmlspecialchars($complaint->complaint_no,ENT_QUOTES); ?>')"><i class="fas fa-reply"></i>Reply</button>
                                 <?php endif; ?>
-                                <?php if(strpos(strtolower($complaint->status), 'department') !== false || $complaint->status == 'Sent to Department' || $complaint->status == 'Approved by GS'): ?>
-                                <button type="button" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm" onclick="openManualReplyModal(<?php echo $complaint->id; ?>,'<?php echo htmlspecialchars($complaint->complaint_no,ENT_QUOTES); ?>')"><i class="fas fa-reply me-1"></i>Add Reply</button>
+                                <?php if(strpos(strtolower($complaint->status), 'department') !== false || $complaint->status == 'Sent to Department' || $complaint->status == 'Approved by GS' || $complaint->status == 'Handed Over'): ?>
+                                <button type="button" class="btn-action btn-action-manual-reply" onclick="openManualReplyModal(<?php echo $complaint->id; ?>,'<?php echo htmlspecialchars($complaint->complaint_no,ENT_QUOTES); ?>')"><i class="fas fa-reply"></i>Add Reply</button>
+                                <?php endif; ?>
+                                <?php if($complaint->status == 'Draft' || $complaint->status == 'Reply Received'): ?>
+                                <button type="button" class="btn-action btn-action-handover" onclick="submitStatusChange(<?php echo $complaint->id; ?>,'Handed Over')"><i class="fas fa-hand-holding"></i>Handed Over</button>
+                                <button type="button" class="btn-action btn-action-complete" onclick="submitStatusChange(<?php echo $complaint->id; ?>,'Completed')"><i class="fas fa-clipboard-check"></i>Completed</button>
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -903,18 +957,24 @@ $allReplied  = $ass['reply_received'] ?? 0;
                             <td><?php
                                 $st = $complaint->status;
                                 if(strpos($st,'Reject')!==false)        echo '<span class="status-pill bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">'.htmlspecialchars($st).'</span>';
+                                elseif($st=='Completed')                 echo '<span class="status-pill bg-success bg-opacity-10 text-success border border-success border-opacity-25"><i class="fas fa-clipboard-check me-1"></i>Completed</span>';
+                                elseif($st=='Handed Over')               echo '<span class="status-pill bg-info bg-opacity-10 text-info border border-info border-opacity-25"><i class="fas fa-hand-holding me-1"></i>Handed Over</span>';
                                 elseif($st=='Reply Received')            echo '<span class="status-pill bg-info bg-opacity-10 text-info border border-info border-opacity-25"><i class="fas fa-reply me-1"></i>Reply Received</span>';
                                 elseif(strpos($st,'Department')!==false) echo '<span class="status-pill bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">'.htmlspecialchars($st).'</span>';
                                 elseif(strpos($st,'Approved')!==false)   echo '<span class="status-pill bg-success bg-opacity-10 text-success border border-success border-opacity-25">'.htmlspecialchars($st).'</span>';
                                 else                                     echo '<span class="status-pill bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">'.htmlspecialchars($st).'</span>';
                             ?></td>
-                            <td class="d-flex gap-2">
-                                <a href="<?php echo URLROOT; ?>/complaints/show/<?php echo $complaint->id; ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-sm"><i class="fas fa-eye me-1"></i>View</a>
+                            <td class="d-flex gap-2 flex-wrap">
+                                <a href="<?php echo URLROOT; ?>/complaints/show/<?php echo $complaint->id; ?>" class="btn-action btn-action-view"><i class="fas fa-eye"></i>View</a>
                                 <?php if($complaint->status=='Reply Received'): ?>
-                                <button type="button" class="btn btn-sm btn-info text-white rounded-pill px-3 shadow-sm" onclick="openReplyModal(<?php echo $complaint->id; ?>,'<?php echo htmlspecialchars($complaint->complaint_no,ENT_QUOTES); ?>')"><i class="fas fa-reply me-1"></i>Reply</button>
+                                <button type="button" class="btn-action btn-action-reply" onclick="openReplyModal(<?php echo $complaint->id; ?>,'<?php echo htmlspecialchars($complaint->complaint_no,ENT_QUOTES); ?>')"><i class="fas fa-reply"></i>Reply</button>
                                 <?php endif; ?>
-                                <?php if(strpos(strtolower($complaint->status), 'department') !== false || $complaint->status == 'Sent to Department' || $complaint->status == 'Approved by GS'): ?>
-                                <button type="button" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm" onclick="openManualReplyModal(<?php echo $complaint->id; ?>,'<?php echo htmlspecialchars($complaint->complaint_no,ENT_QUOTES); ?>')"><i class="fas fa-reply me-1"></i>Add Reply</button>
+                                <?php if(strpos(strtolower($complaint->status), 'department') !== false || $complaint->status == 'Sent to Department' || $complaint->status == 'Approved by GS' || $complaint->status == 'Handed Over'): ?>
+                                <button type="button" class="btn-action btn-action-manual-reply" onclick="openManualReplyModal(<?php echo $complaint->id; ?>,'<?php echo htmlspecialchars($complaint->complaint_no,ENT_QUOTES); ?>')"><i class="fas fa-reply"></i>Add Reply</button>
+                                <?php endif; ?>
+                                <?php if($complaint->status == 'Draft' || $complaint->status == 'Reply Received'): ?>
+                                <button type="button" class="btn-action btn-action-handover" onclick="submitStatusChange(<?php echo $complaint->id; ?>,'Handed Over')"><i class="fas fa-hand-holding"></i>Handed Over</button>
+                                <button type="button" class="btn-action btn-action-complete" onclick="submitStatusChange(<?php echo $complaint->id; ?>,'Completed')"><i class="fas fa-clipboard-check"></i>Completed</button>
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -1420,6 +1480,7 @@ function filterDepts(){
 })();
 </script>
 
+<?php require APPROOT . '/views/layout/status_change_form.php'; ?>
 <!-- Add Manual Reply Modal -->
 <div class="modal fade" id="manualReplyModal" tabindex="-1" aria-labelledby="manualReplyModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
