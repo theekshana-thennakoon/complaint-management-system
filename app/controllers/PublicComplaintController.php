@@ -57,7 +57,7 @@ class PubliccomplaintController extends Controller {
                         $this->complaintModel->addAttachments($complaint_id, $uploaded_files);
                     }
 
-                    sendComplaintSms($data['mobile'] ?? '', "Your Complaint No is " . $data['complaint_no']);
+                    sendComplaintSms($data['mobile'] ?? '', buildComplaintRegistrationSms($data['complaint_no']));
 
                     $_SESSION['sweet_success'] = 'Complaint submitted successfully!';
                     $_SESSION['sweet_ref'] = $data['complaint_no'];

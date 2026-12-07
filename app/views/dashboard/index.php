@@ -827,7 +827,7 @@ $allReplied  = $ass['reply_received'] ?? 0;
                                 <?php if($complaint->status == 'Reply Received'): ?>
                                 <button type="button" class="btn btn-sm btn-info text-white rounded-pill px-3 shadow-sm" onclick="openReplyModal(<?php echo $complaint->id; ?>,'<?php echo htmlspecialchars($complaint->complaint_no,ENT_QUOTES); ?>')"><i class="fas fa-reply me-1"></i>Reply</button>
                                 <?php endif; ?>
-                                <?php if(strpos(strtolower($complaint->status), 'department') !== false || $complaint->status == 'Sent to Department'): ?>
+                                <?php if(strpos(strtolower($complaint->status), 'department') !== false || $complaint->status == 'Sent to Department' || $complaint->status == 'Approved by GS'): ?>
                                 <button type="button" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm" onclick="openManualReplyModal(<?php echo $complaint->id; ?>,'<?php echo htmlspecialchars($complaint->complaint_no,ENT_QUOTES); ?>')"><i class="fas fa-reply me-1"></i>Add Reply</button>
                                 <?php endif; ?>
                             </td>
@@ -868,7 +868,7 @@ $allReplied  = $ass['reply_received'] ?? 0;
                                 <?php if($complaint->status=='Reply Received'): ?>
                                 <button type="button" class="btn btn-sm btn-info text-white rounded-pill px-3 shadow-sm" onclick="openReplyModal(<?php echo $complaint->id; ?>,'<?php echo htmlspecialchars($complaint->complaint_no,ENT_QUOTES); ?>')"><i class="fas fa-reply me-1"></i>Reply</button>
                                 <?php endif; ?>
-                                <?php if(strpos(strtolower($complaint->status), 'department') !== false || $complaint->status == 'Sent to Department'): ?>
+                                <?php if(strpos(strtolower($complaint->status), 'department') !== false || $complaint->status == 'Sent to Department' || $complaint->status == 'Approved by GS'): ?>
                                 <button type="button" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm" onclick="openManualReplyModal(<?php echo $complaint->id; ?>,'<?php echo htmlspecialchars($complaint->complaint_no,ENT_QUOTES); ?>')"><i class="fas fa-reply me-1"></i>Add Reply</button>
                                 <?php endif; ?>
                             </td>
@@ -913,7 +913,7 @@ $allReplied  = $ass['reply_received'] ?? 0;
                                 <?php if($complaint->status=='Reply Received'): ?>
                                 <button type="button" class="btn btn-sm btn-info text-white rounded-pill px-3 shadow-sm" onclick="openReplyModal(<?php echo $complaint->id; ?>,'<?php echo htmlspecialchars($complaint->complaint_no,ENT_QUOTES); ?>')"><i class="fas fa-reply me-1"></i>Reply</button>
                                 <?php endif; ?>
-                                <?php if(strpos(strtolower($complaint->status), 'department') !== false || $complaint->status == 'Sent to Department'): ?>
+                                <?php if(strpos(strtolower($complaint->status), 'department') !== false || $complaint->status == 'Sent to Department' || $complaint->status == 'Approved by GS'): ?>
                                 <button type="button" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm" onclick="openManualReplyModal(<?php echo $complaint->id; ?>,'<?php echo htmlspecialchars($complaint->complaint_no,ENT_QUOTES); ?>')"><i class="fas fa-reply me-1"></i>Add Reply</button>
                                 <?php endif; ?>
                             </td>

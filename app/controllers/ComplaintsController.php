@@ -103,7 +103,7 @@ class ComplaintsController extends Controller {
             } else {
                 $complaint_id = $this->complaintModel->addComplaint($data, $details);
                 if($complaint_id){
-                    sendComplaintSms($data['mobile'] ?? '', "Your Complaint No is " . $data['complaint_no']);
+                    sendComplaintSms($data['mobile'] ?? '', buildComplaintRegistrationSms($data['complaint_no']));
                     $_SESSION['sweet_success'] = 'Complaint Created Successfully! Complaint No generated.';
                     $_SESSION['sweet_ref'] = $data['complaint_no'];
                     redirect('complaints/edit/' . $complaint_id);

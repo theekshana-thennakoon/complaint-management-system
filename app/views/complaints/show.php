@@ -93,7 +93,7 @@
                         <i class="fas fa-envelope me-1"></i> Send via Email
                     </button>
                     <?php endif; ?>
-                    <?php if (strpos(strtolower($data['complaint']->status), 'department') !== false || $data['complaint']->status == 'Sent to Department'): ?>
+                    <?php if (strpos(strtolower($data['complaint']->status), 'department') !== false || $data['complaint']->status == 'Sent to Department' || $data['complaint']->status == 'Approved by GS'): ?>
                     <button type="button" class="btn btn-success btn-sm fw-semibold shadow-sm"
                         onclick="openManualReplyModal(<?php echo $data['complaint']->id; ?>, '<?php echo htmlspecialchars($data['complaint']->complaint_no, ENT_QUOTES); ?>')"
                         style="background: linear-gradient(135deg, #059669, #10b981); border:none; color:#fff;">
@@ -203,7 +203,7 @@
                 </div>
             </div>
 
-            <?php if ((strpos(strtolower($data['complaint']->status), 'department') !== false || $data['complaint']->status == 'Sent to Department') && empty($data['reply']) && $data['complaint']->status != 'Reply Received'): ?>
+            <?php if ((strpos(strtolower($data['complaint']->status), 'department') !== false || $data['complaint']->status == 'Sent to Department' || $data['complaint']->status == 'Approved by GS') && empty($data['reply']) && $data['complaint']->status != 'Reply Received'): ?>
             <div class="card mb-4 border-0 shadow-sm rounded-4 overflow-hidden" style="border: 1px dashed #059669 !important; background: #f0fdf4;">
                 <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
                     <div>

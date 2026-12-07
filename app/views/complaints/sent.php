@@ -77,7 +77,7 @@
                                         <a href="<?php echo URLROOT; ?>/complaints/show/<?php echo $complaint->id; ?>" class="btn btn-sm btn-light text-primary rounded-pill px-3 shadow-sm" title="View Details">
                                             <i class="fas fa-eye me-1"></i> View
                                         </a>
-                                        <?php if (strpos(strtolower($complaint->status), 'department') !== false || $complaint->status == 'Sent to Department'): ?>
+                                        <?php if (strpos(strtolower($complaint->status), 'department') !== false || $complaint->status == 'Sent to Department' || $complaint->status == 'Approved by GS'): ?>
                                         <button type="button" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm ms-1" title="Add Reply Manually" onclick="openManualReplyModal(<?php echo $complaint->id; ?>, '<?php echo htmlspecialchars($complaint->complaint_no, ENT_QUOTES); ?>')">
                                             <i class="fas fa-reply me-1"></i> Add Reply
                                         </button>

@@ -145,6 +145,9 @@ if (!class_exists('SendSMSImpl')) {
             ]);
 
             $res = $this->postJson($this->baseUrl . '/user/login', $payload);
+            if (($res['status'] ?? '') !== 'success') {
+                error_log('Dialog eSMS login failed: ' . json_encode($res, JSON_UNESCAPED_UNICODE));
+            }
             $token = $res['token'] ?? '';
             return new SmsTokenResponse((string)$token);
         }
@@ -163,11 +166,15 @@ if (!class_exists('SendSMSImpl')) {
                 $body['sourceAddress'] = $sendTextBody->getSourceAddress();
             }
 
-            $res = $this->postJson($this->baseUrl . '/sms', json_encode($body), [
+            $res = $this->postJson($this->baseUrl . '/sms', json_encode($body, JSON_UNESCAPED_UNICODE), [
                 'Authorization: Bearer ' . $token,
             ]);
 
-            $userId = $res['data']['userId'] ?? ($res['data']['campaignId'] ?? null);
+            if (($res['status'] ?? '') !== 'success') {
+                error_log('Dialog eSMS sendText failed: ' . json_encode($res, JSON_UNESCAPED_UNICODE));
+            }
+
+            $userId = $res['data']['userId'] ?? ($res['data']['campaignId'] ?? (($res['status'] ?? '') === 'success' ? 'ok' : null));
             return new SmsSendResponse($userId);
         }
 
@@ -178,7 +185,7 @@ if (!class_exists('SendSMSImpl')) {
 
             $ch = curl_init($url);
             $headers = array_merge([
-                'Content-Type: application/json',
+                'Content-Type: application/json; charset=UTF-8',
                 'Accept: application/json',
             ], $extraHeaders);
 
@@ -242,6 +249,16 @@ function formatUserMobileForSms(?string $rawMobile): ?string {
     }
 
     return null;
+}
+
+/**
+ * Build the complaint registration SMS message with the given complaint number.
+ */
+function buildComplaintRegistrationSms(string $complaintNo): string {
+    return "අද දින මහජන දිනයට අදාළ ඔබගේ ලියාපදිංචි අංකය: {$complaintNo}\n\n"
+         . "ඉදිරි කටයුතු සඳහා මෙම අංකය සුරක්ෂිතව තබා ගන්න.\n\n"
+         . "ස්තුතියි.\n"
+         . "උතුරු මැද පළාත් ආණ්ඩුකාරවර ලේකම් කාර්යාලය.";
 }
 
 /**
