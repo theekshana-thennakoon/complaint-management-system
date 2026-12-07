@@ -314,16 +314,6 @@ canvas { max-height: 240px !important; }
             <?php endif; ?>
         </form>
 
-        <!-- Resolution & Reply Rate Pills -->
-        <div class="d-flex align-items-center gap-2 flex-wrap ms-auto">
-            <span class="rate-pill bg-success bg-opacity-10 text-success border border-success border-opacity-25" title="Overall Resolution Rate">
-                <i class="fas fa-check-circle"></i> Resolution: <strong><?php echo $data['resolution_rate']; ?>%</strong>
-            </span>
-            <span class="rate-pill bg-info bg-opacity-10 text-info border border-info border-opacity-25" title="Department Reply Rate">
-                <i class="fas fa-reply"></i> Reply Rate: <strong><?php echo $data['reply_rate']; ?>%</strong>
-            </span>
-        </div>
-
     </div>
 </div>
 

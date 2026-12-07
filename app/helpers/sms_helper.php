@@ -252,13 +252,36 @@ function formatUserMobileForSms(?string $rawMobile): ?string {
 }
 
 /**
+ * Convert ASCII letters and digits to Unicode Mathematical Bold Sans-Serif
+ * so complaint numbers appear bold in plain-text SMS messages.
+ */
+function formatBoldSmsText(string $text): string {
+    $out = '';
+    $len = strlen($text);
+    for ($i = 0; $i < $len; $i++) {
+        $ord = ord($text[$i]);
+        if ($ord >= 65 && $ord <= 90) {
+            $out .= mb_chr(0x1D5D4 + ($ord - 65), 'UTF-8');
+        } elseif ($ord >= 97 && $ord <= 122) {
+            $out .= mb_chr(0x1D5EE + ($ord - 97), 'UTF-8');
+        } elseif ($ord >= 48 && $ord <= 57) {
+            $out .= mb_chr(0x1D7EC + ($ord - 48), 'UTF-8');
+        } else {
+            $out .= $text[$i];
+        }
+    }
+    return $out;
+}
+
+/**
  * Build the complaint registration SMS message with the given complaint number.
  */
 function buildComplaintRegistrationSms(string $complaintNo): string {
-    return "අද දින මහජන දිනයට අදාළ ඔබගේ ලියාපදිංචි අංකය: {$complaintNo}\n\n"
-         . "ඉදිරි කටයුතු සඳහා මෙම අංකය සුරක්ෂිතව තබා ගන්න.\n\n"
-         . "ස්තුතියි.\n"
-         . "උතුරු මැද පළාත් ආණ්ඩුකාරවර ලේකම් කාර්යාලය.";
+    $boldComplaintNo = formatBoldSmsText($complaintNo);
+    return "උතුරු මැද පළාත් ආණ්ඩුකාර කාර්යාලය වෙත ඔබ සාදරයෙන් පිළිගනිමු.\n\n"
+         . "ඔබගේ පැමිණිලි අංකය: {$boldComplaintNo}\n"
+         . "පැමිණිල්ල සම්බන්ධ ඉදිරි කටයුතු සහ විමසීම් සඳහා ඉහත පැමිණිලි අංකය භාවිත කරන මෙන් කාරුණිකව දන්වා සිටිමු.\n\n"
+         . "ස්තූතියි!";
 }
 
 /**
